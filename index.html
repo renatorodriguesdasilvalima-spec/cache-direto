@@ -383,13 +383,18 @@
             <form id="form-cadastro" style="display: none;" onsubmit="realizarCadastro(event)">
                 <div class="form-group">
                     <label>Nome Completo / Artista:</label>
-                    <input type="text" id="cad-nome" placeholder="Ex: Renato Rodrigues" required>
+<input type="text" id="cad-nome" placeholder="Ex: Nome do artista ou banda" required>
                 </div>
                 <div class="form-group">
                     <label>E-mail:</label>
                     <input type="email" id="cad-email" placeholder="seu.email@exemplo.com" required>
                 </div>
-                <div class="form-group">
+<div class="form-group" id="bloco-codigo-email" style="display: none;">
+          <label for="cad-codigo-email">Código de confirmação (6 dígitos):</label>
+          <input type="text" id="cad-codigo-email" inputmode="numeric" maxlength="6" placeholder="Ex: 123456">
+          <button type="button" id="btn-verificar-codigo" onclick="confirmarCodigoEmail()">Confirmar código</button>
+          <button type="button" id="btn-reenviar-codigo" onclick="enviarCodigoEmail()">Reenviar código</button>
+        </div>                <div class="form-group">
                     <label>Senha:</label>
                     <input type="password" id="cad-senha" placeholder="Mínimo 4 caracteres" required>
                 </div>
@@ -2448,6 +2453,7 @@ if (repListaEl) {
 
         function realizarCadastro(e) {
             e.preventDefault();
+if (!bloquearEnvioSemCodigo(e)) return;
             const email = document.getElementById('cad-email').value.trim().toLowerCase();
             const senha = document.getElementById('cad-senha').value;
             const nome = document.getElementById('cad-nome').value.trim();
@@ -3316,6 +3322,148 @@ verificarEstadoTransacoes();
     renderizarRanking();
   }
 })();
+</script>
+<script>
+/* === INICIO CONFIRMACAO DE EMAIL (TESTE NA COPIA) === */
+const MODO_SIMULACAO_LOCAL = false;
+let emailConfirmado = false;
+let codigoSimuladoAtual = null;
+let emailVerificadoAtual = "";
+
+function atualizarStatusEmail(mensagem, cor = "#333") {
+  const statusEl = document.getElementById("status-codigo-email");
+  if (!statusEl) return;
+  statusEl.textContent = mensagem;
+  statusEl.style.color = cor;
+}
+
+async function enviarCodigoEmail() {
+  const inputEmail = document.getElementById("cad-email");
+  const blocoCodigo = document.getElementById("bloco-codigo-email");
+  const inputCodigo = document.getElementById("cad-codigo-email");
+
+  if (!inputEmail) return;
+
+  const email = inputEmail.value.trim().toLowerCase();
+  const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  if (!emailValido) {
+    atualizarStatusEmail("Digite um e-mail válido antes de pedir o código.", "#b91c1c");
+    inputEmail.focus();
+    return;
+  }
+
+  emailConfirmado = false;
+  emailVerificadoAtual = email;
+
+  if (blocoCodigo) {
+    blocoCodigo.style.display = "block";
+  }
+  if (inputCodigo) {
+    inputCodigo.value = "";
+    inputCodigo.focus();
+  }
+
+  if (MODO_SIMULACAO_LOCAL) {
+    codigoSimuladoAtual = String(Math.floor(100000 + Math.random() * 900000));
+    console.log("[TESTE LOCAL] Código de confirmação gerado:", codigoSimuladoAtual);
+    atualizarStatusEmail(
+      "Modo de teste: código gerado no console do navegador (" + codigoSimuladoAtual + ").",
+      "#1d4ed8"
+    );
+    return;
+  }
+
+  atualizarStatusEmail("Enviando código de confirmação...", "#1d4ed8");
+
+  try {
+    const supabaseUrl = "https://mkwlxqlyrbwnvtfajbtv.supabase.co";
+    const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rd2x4cWx5cmJ3bnZ0ZmFqYnR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MTAyOTUsImV4cCI6MjExMTE4NjI5NX0.ky2BJb5C0n_2M4xO6bivfp2puiyVwsvt1T7tuzwL1jk";
+
+    const resp = await fetch(`${supabaseUrl}/functions/v1/enviar-codigo-email`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": supabaseAnonKey,
+        "Authorization": `Bearer ${supabaseAnonKey}`,
+      },
+      body: JSON.stringify({ email }),
+    });
+
+    const data = await resp.json().catch(() => ({}));
+
+    if (!resp.ok || data.ok === false) {
+      throw new Error(data.erro || "Falha ao enviar o código por e-mail.");
+    }
+
+    atualizarStatusEmail(
+      "Enviamos um código de 6 dígitos para " + email + ". Confira também o Spam.",
+      "#15803d"
+    );
+  } catch (err) {
+    console.error("Erro ao enviar código de e-mail:", err);
+    atualizarStatusEmail(
+      err instanceof Error ? err.message : "Erro ao enviar código de confirmação.",
+      "#b91c1c"
+    );
+  }
+}
+
+function confirmarCodigoEmail() {
+  const inputEmail = document.getElementById("cad-email");
+  const inputCodigo = document.getElementById("cad-codigo-email");
+
+  if (!inputEmail || !inputCodigo) return;
+
+  const emailAtual = inputEmail.value.trim().toLowerCase();
+  const codigoDigitado = inputCodigo.value.trim();
+
+  if (!emailVerificadoAtual || emailAtual !== emailVerificadoAtual) {
+    emailConfirmado = false;
+    atualizarStatusEmail("O e-mail foi alterado. Clique em 'Enviar código' novamente.", "#b91c1c");
+    return;
+  }
+
+  if (!/^\d{6}$/.test(codigoDigitado)) {
+    atualizarStatusEmail("Digite os 6 números do código de confirmação.", "#b91c1c");
+    inputCodigo.focus();
+    return;
+  }
+
+  if (MODO_SIMULACAO_LOCAL) {
+    if (codigoDigitado === codigoSimuladoAtual) {
+      emailConfirmado = true;
+      atualizarStatusEmail("E-mail confirmado com sucesso! Agora você pode concluir o cadastro.", "#15803d");
+    } else {
+      emailConfirmado = false;
+      atualizarStatusEmail("Código incorreto. Confira o número e tente novamente.", "#b91c1c");
+    }
+  } else {
+    atualizarStatusEmail("Validação real pendente de integração com o servidor.", "#b91c1c");
+  }
+}
+
+function bloquearEnvioSemCodigo(event) {
+  const inputEmail = document.getElementById("cad-email");
+  const emailAtual = inputEmail ? inputEmail.value.trim().toLowerCase() : "";
+
+//  if (!emailConfirmado || emailAtual !== emailVerificadoAtual) {
+//    if (event) {
+      event.preventDefault();
+    }
+    const blocoCodigo = document.getElementById("bloco-codigo-email");
+    if (blocoCodigo) {
+      blocoCodigo.style.display = "block";
+    }
+    atualizarStatusEmail(
+      "Confirme o código enviado para o seu e-mail antes de concluir o cadastro.",
+      "#b91c1c"
+    );
+    return false;
+  }
+  return true;
+}
+/* === FIM CONFIRMACAO DE EMAIL (TESTE NA COPIA) === */
 </script>
 </script>
 </script>
