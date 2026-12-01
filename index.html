@@ -3442,25 +3442,9 @@ function confirmarCodigoEmail() {
     atualizarStatusEmail("Validação real pendente de integração com o servidor.", "#b91c1c");
   }
 }
-
 function bloquearEnvioSemCodigo(event) {
   const inputEmail = document.getElementById("cad-email");
   const emailAtual = inputEmail ? inputEmail.value.trim().toLowerCase() : "";
-
-//  if (!emailConfirmado || emailAtual !== emailVerificadoAtual) {
-//    if (event) {
-      event.preventDefault();
-    }
-    const blocoCodigo = document.getElementById("bloco-codigo-email");
-    if (blocoCodigo) {
-      blocoCodigo.style.display = "block";
-    }
-    atualizarStatusEmail(
-      "Confirme o código enviado para o seu e-mail antes de concluir o cadastro.",
-      "#b91c1c"
-    );
-    return false;
-  }
   return true;
 }
 /* === FIM CONFIRMACAO DE EMAIL (TESTE NA COPIA) === */
