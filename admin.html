@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel ADM — Cachê Direto</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #0f172a;
+      --border: #243247;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #eab308;
+      --ok: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    p {
+      margin: 4px 0 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .status-badge {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .status-ok {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .status-emergencia {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .config-card,
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+      align-items: end;
+    }
+
+    .sac-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+      align-items: end;
+    }
+
+    .sac-filtros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filtro-botoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: var(--text);
+      border-color: #334155;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: var(--ok);
+      color: #052e16;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .top3-box {
+      margin-top: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .top3-item {
+      background: var(--card-2);
+      border: 1px solid #26354d;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .top3-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card-2);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      text-align: left;
+      border-top: 1px solid #1e293b;
+      vertical-align: middle;
+    }
+
+    thead th {
+      border-top: none;
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+
+    .linha-financeira {
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .pill-aberto {
+      background: rgba(234, 179, 8, 0.2);
+      color: #fde047;
+    }
+
+    .pill-resolvido {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+    }
+
+    .pill-prioridade {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .pill-normal {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+
+    .chat-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .chat-backdrop.aberto {
+      display: flex;
+    }
+
+    .chat-modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 18px;
+      background: var(--card-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chat-body {
+      padding: 16px 18px;
+    }
+
+    .chat-reclamacao-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #26354d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+
+    .chat-mensagens {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: var(--card-2);
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .msg-bolha {
+      max-width: 85%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .msg-reclamante {
+      align-self: flex-start;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+    }
+
+    .msg-adm {
+      align-self: flex-end;
+      background: rgba(234, 179, 8, 0.16);
+      color: #fef08a;
+      border: 1px solid rgba(234, 179, 8, 0.4);
+    }
+
+    .msg-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chat-form input {
+      flex: 1;
+    }
+
+    .chat-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #1e293b;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: #86efac;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Painel ADM — Cachê Direto</h1>
+        <p class="muted">Controle de emergência, top 3 funções mais usadas, SAC com prioridade financeira e eventos recentes</p>
+      </div>
+      <div id="badge-emergencia" class="status-badge status-ok">• Sistema Operacional</div>
+    </header>
+
+    <section class="config-card">
+      <strong>Fonte de Dados (Opcional: Supabase REST ou Modo Local)</strong>
+      <p class="muted">
+        Se você preencher URL e Anon Key do Supabase, o painel pode sincronizar com as tabelas <code>sac_mensagens</code>,
+        <code>eventos_uso</code> e <code>config_sistema</code>. Se deixar em branco, salva e lê localmente no navegador.
+      </p>
+      <div class="config-grid">
+        <div>
+          <label for="sb-url">Supabase URL</label>
+          <input id="sb-url" type="url" placeholder="https://SEU-PROJETO.supabase.co" />
+        </div>
+        <div>
+          <label for="sb-key">Supabase Anon Key</label>
+          <input id="sb-key" type="password" placeholder="eyJ..." />
+        </div>
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" class="btn-primary" onclick="salvarConfigSupabase()">Salvar e Sincronizar</button>
+          <button type="button" class="btn-secondary" onclick="ativarModoLocal()">Modo Local</button>
+        </div>
+      </div>
+      <div id="feedback-config" class="feedback"></div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total de Eventos de Uso</div>
+        <div id="stat-total-eventos" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ferramenta Mais Usada</div>
+        <div id="stat-mais-usada" class="stat-value">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tickets do SAC em Aberto</div>
+        <div id="stat-sac-abertos" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Financeiro Prioritário (Aberto)</div>
+        <div id="stat-sac-financeiro" class="stat-value" style="color: #fca5a5;">0</div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel-card" style="margin-bottom: 0;">
+        <h2>Bloqueio de Emergência do Aplicativo</h2>
+        <p class="muted">Mensagem / Motivo exibido no app quando bloqueado</p>
+        <div style="margin-top: 10px;">
+          <input id="motivo-emergencia" type="text" placeholder="Ex.: Manutenção emergencial no sistema de pagamentos." />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-danger" onclick="definirEmergencia(true)">Parar Aplicativo (Ativar Emergência)</button>
+          <button type="button" class="btn-primary" onclick="definirEmergencia(false)">Liberar Aplicativo</button>
+        </div>
+        <div id="feedback-emergencia" class="feedback"></div>
+      </section>
+
+      <section class="panel-card" style="margin-bottom: 0;">
+        <h2>Ferramentas Mais Usadas no Aplicativo (Top 3)</h2>
+        <p class="muted">Ranking das 3 funções com maior volume de uso</p>
+        <div id="adm-top3-funcoes" class="top3-box"></div>
+      </section>
+    </div>
+
+    <section class="panel-card">
+      <h2>Central do SAC (Mensagens Recebidas)</h2>
+      <p class="muted">Reclamações <strong>Financeiras</strong> (cachê, repasse, Pix, cobrança ou pagamento) ganham <strong>Prioridade Alta</strong> e sobem para o topo da fila automaticamente.</p>
+
+      <div class="sac-form-grid">
+        <div>
+          <label for="sac-usuario">Usuário / Contato</label>
+          <input id="sac-usuario" type="text" placeholder="Ex.: musico@email.com" />
+        </div>
+        <div>
+          <label for="sac-tipo">Tipo de Reclamação / Assunto</label>
+          <select id="sac-tipo">
+            <option value="Geral">Geral / Dúvida / Agenda</option>
+            <option value="Financeiro">Financeiro (Cachê / Repasse / Pix / Pagamento)</option>
+          </select>
+        </div>
+        <div>
+          <label for="sac-assunto">Mensagem / Detalhes</label>
+          <input id="sac-assunto" type="text" placeholder="Ex.: Atraso no repasse Pix do evento" />
+        </div>
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" class="btn-primary" onclick="adicionarTicketSAC()">Registrar Ticket</button>
+        </div>
+      </div>
+
+      <div class="sac-filtros">
+        <div class="filtro-botoes">
+          <button type="button" class="btn-sm btn-primary" id="filtro-todos" onclick="definirFiltroSAC('todos')">Todos</button>
+          <button type="button" class="btn-sm btn-secondary" id="filtro-financeiro" onclick="definirFiltroSAC('financeiro')">Só Financeiro (Prioridade)</button>
+          <button type="button" class="btn-sm btn-secondary" id="filtro-abertos" onclick="definirFiltroSAC('abertos')">Abertos</button>
+        </div>
+        <span class="muted" id="sac-contador-ordenacao">Ordenação ativa: Prioridade Financeira primeiro</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Prioridade</th>
+              <th>Data</th>
+              <th>Usuário / Contato</th>
+              <th>Assunto / Mensagem</th>
+              <th>Status</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-sac"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <h2>Dados / Eventos Recentes do Aplicativo</h2>
+      <p class="muted">Registro das ações mais recentes para acompanhar o uso das funções do sistema.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data / Hora</th>
+              <th>Função / Evento</th>
+              <th>Detalhe</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-eventos"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="modal-bate-papo-sac" class="chat-backdrop" aria-hidden="true">
+    <div class="chat-modal" role="dialog" aria-modal="true" aria-labelledby="chat-titulo-reclamante">
+      <div class="chat-header">
+        <div>
+          <h2 id="chat-titulo-reclamante" style="margin: 0;">Bate-papo com Reclamante</h2>
+          <p id="chat-subtitulo-contato" class="muted"></p>
+        </div>
+        <button type="button" class="btn-secondary btn-sm" onclick="fecharBatePapoSAC()">Fechar</button>
+      </div>
+
+      <div class="chat-body">
+        <div id="chat-contexto-ticket" class="chat-reclamacao-box"></div>
+
+        <div id="chat-historico-mensagens" class="chat-mensagens"></div>
+
+        <form class="chat-form" onsubmit="enviarMensagemChatSAC(event)">
+          <input id="chat-input-mensagem" type="text" placeholder="Digite sua resposta para o reclamante..." autocomplete="off" />
+          <button type="submit" class="btn-primary">Enviar</button>
+        </form>
+
+        <div class="chat-footer">
+          <span id="chat-status-ticket" class="muted"></span>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn-secondary btn-sm" onclick="fecharBatePapoSAC()">Manter Aberto</button>
+            <button type="button" class="btn-success btn-sm" onclick="concluirResolucaoComChat()">Concluir e Marcar Resolvido</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "cache_direto_adm_painel_v2";
+      const PALAVRAS_FINANCEIRAS = [
+        "financeiro", "cachê", "cache", "pagamento", "pagamentos",
+        "repasse", "pix", "cobrança", "cobranca", "valor", "estorno", "saque", "transferência", "transferencia"
+      ];
+
+      const estadoPadrao = {
+        supabase: { url: "", key: "" },
+        emergencia: {
+          ativa: false,
+          motivo: ""
+        },
+        sac: [
+          {
+            id: 1,
+            data: "01/12/2026 10:15",
+            usuario: "banda.quintoato@email.com",
+            mensagem: "Confirmação de agenda do repertório para o show de sexta.",
+            tipo: "Geral",
+            status: "Aberto",
+            chat: [
+              {
+                autor: "reclamante",
+                texto: "Confirmação de agenda do repertório para o show de sexta.",
+                hora: "01/12/2026 10:15"
+              }
+            ]
+          },
+          {
+            id: 2,
+            data: "01/12/2026 11:05",
+            usuario: "musico.freela@email.com",
+            mensagem: "Reclamação financeira: não recebi o repasse Pix do cachê após o evento.",
+            tipo: "Financeiro",
+            status: "Aberto",
+            chat: [
+              {
+                autor: "reclamante",
+                texto: "Reclamação financeira: não recebi o repasse Pix do cachê após o evento.",
+                hora: "01/12/2026 11:05"
+              }
+            ]
+          },
+          {
+            id: 3,
+            data: "30/11/2026 19:40",
+            usuario: "contratante.evento@email.com",
+            mensagem: "Dúvida sobre atualização de horários no aplicativo.",
+            tipo: "Geral",
+            status: "Resolvido",
+            chat: [
+              {
+                autor: "reclamante",
+                texto: "Dúvida sobre atualização de horários no aplicativo.",
+                hora: "30/11/2026 19:40"
+              },
+              {
+                autor: "adm",
+                texto: "Os horários já foram sincronizados na agenda do app.",
+                hora: "30/11/2026 19:55"
+              }
+            ]
+          }
+        ],
+        eventos: [
+          { data: "01/12/2026 11:20", funcao: "Agenda e Repertório", detalhe: "Abertura de lista de músicas do evento", qtd: 18 },
+          { data: "01/12/2026 10:55", funcao: "Gestão de Cachê / Pagamentos", detalhe: "Consulta de repasse e confirmação Pix", qtd: 14 },
+          { data: "01/12/2026 09:30", funcao: "Suporte SAC e Emergência", detalhe: "Abertura de chamado de suporte", qtd: 9 }
+        ]
+      };
+
+      let filtroAtual = "todos";
+
+      function carregarEstado() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(estadoPadrao);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(estadoPadrao),
+            ...parsed,
+            supabase: { ...estadoPadrao.supabase, ...(parsed.supabase || {}) },
+            emergencia: { ...estadoPadrao.emergencia, ...(parsed.emergencia || {}) },
+            sac: Array.isArray(parsed.sac) ? parsed.sac : structuredClone(estadoPadrao.sac),
+            eventos: Array.isArray(parsed.eventos) ? parsed.eventos : structuredClone(estadoPadrao.eventos)
+          };
+        } catch {
+          return structuredClone(estadoPadrao);
+        }
+      }
+
+      let estado = carregarEstado();
+
+      function salvarEstado() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+      }
+
+      function escapar(str) {
+        return String(str ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function formatarDataHora() {
+        const agora = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} ${pad(agora.getHours())}:${pad(agora.getMinutes())}`;
+      }
+
+      function ehFinanceiro(ticket) {
+        if ((ticket.tipo || "").toLowerCase() === "financeiro") return true;
+        const texto = `${ticket.tipo || ""} ${ticket.mensagem || ""}`.toLowerCase();
+        return PALAVRAS_FINANCEIRAS.some((palavra) => texto.includes(palavra));
+      }
+
+      function ordenarTicketsPrioridade(lista) {
+        return [...lista].sort((a, b) => {
+          const aFin = ehFinanceiro(a) ? 1 : 0;
+          const bFin = ehFinanceiro(b) ? 1 : 0;
+          if (bFin !== aFin) return bFin - aFin;
+
+          const aAberto = a.status !== "Resolvido" ? 1 : 0;
+          const bAberto = b.status !== "Resolvido" ? 1 : 0;
+          if (bAberto !== aAberto) return bAberto - aAberto;
+
+          return (b.id || 0) - (a.id || 0);
+        });
+      }
+
+      function calcularContagemFuncoes() {
+        const contagem = {};
+        for (const ev of estado.eventos) {
+          const nome = (ev.funcao || "Uso geral").trim();
+          const peso = Number(ev.qtd || 1);
+          contagem[nome] = (contagem[nome] || 0) + (Number.isFinite(peso) && peso > 0 ? peso : 1);
+        }
+        return contagem;
+      }
+
+      function atualizarEstiloBotoesFiltro() {
+        const mapa = {
+          todos: "filtro-todos",
+          financeiro: "filtro-financeiro",
+          abertos: "filtro-abertos"
+        };
+        Object.entries(mapa).forEach(([chave, idBtn]) => {
+          const btn = document.getElementById(idBtn);
+          if (!btn) return;
+          btn.className = chave === filtroAtual ? "btn-sm btn-primary" : "btn-sm btn-secondary";
+        });
+      }
+
+      function renderizarTudo() {
+        document.getElementById("sb-url").value = estado.supabase.url || "";
+        document.getElementById("sb-key").value = estado.supabase.key || "";
+        document.getElementById("motivo-emergencia").value = estado.emergencia.motivo || "";
+
+        const badge = document.getElementById("badge-emergencia");
+        if (estado.emergencia.ativa) {
+          badge.className = "status-badge status-emergencia";
+          badge.textContent = "• Emergência Ativa (App Parado)";
+        } else {
+          badge.className = "status-badge status-ok";
+          badge.textContent = "• Sistema Operacional";
+        }
+
+        const contagem = calcularContagemFuncoes();
+        const ordenado = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
+        const totalEventos = ordenado.reduce((acc, [, qtd]) => acc + qtd, 0);
+        const maisUsada = ordenado.length > 0 ? ordenado[0][0] : "—";
+        const abertos = estado.sac.filter((t) => t.status !== "Resolvido").length;
+        const financeiroAberto = estado.sac.filter((t) => t.status !== "Resolvido" && ehFinanceiro(t)).length;
+
+        document.getElementById("stat-total-eventos").textContent = String(totalEventos);
+        document.getElementById("stat-mais-usada").textContent = maisUsada;
+        document.getElementById("stat-sac-abertos").textContent = String(abertos);
+        document.getElementById("stat-sac-financeiro").textContent = String(financeiroAberto);
+
+        const top3 = ordenado.slice(0, 3);
+        const maxQtd = Math.max(1, ...top3.map(([, qtd]) => qtd));
+        const top3Container = document.getElementById("adm-top3-funcoes");
+
+        if (top3.length === 0) {
+          top3Container.innerHTML = `<p class="muted">Nenhum evento registrado ainda.</p>`;
+        } else {
+          top3Container.innerHTML = top3
+            .map(([funcao, qtd], idx) => {
+              const pct = Math.min(100, Math.round((qtd / maxQtd) * 100));
+              const colocacao = `${idx + 1}º`;
+              return `
+                <div class="top3-item">
+                  <div class="top3-head">
+                    <span><strong>${colocacao}</strong> — ${escapar(funcao)}</span>
+                    <strong style="color: #fde047;">${qtd} usos</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width: ${pct}%;"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        atualizarEstiloBotoesFiltro();
+
+        const ordenadosSAC = ordenarTicketsPrioridade(estado.sac).filter((t) => {
+          if (filtroAtual === "financeiro") return ehFinanceiro(t);
+          if (filtroAtual === "abertos") return t.status !== "Resolvido";
+          return true;
+        });
+
+        const tbodySac = document.getElementById("tabela-sac");
+        if (ordenadosSAC.length === 0) {
+          tbodySac.innerHTML = `<tr><td colspan="6" class="muted">Nenhuma mensagem do SAC encontrada para este filtro.</td></tr>`;
+        } else {
+          tbodySac.innerHTML = ordenadosSAC
+            .map((t) => {
+              const resolvido = t.status === "Resolvido";
+              const financeiro = ehFinanceiro(t);
+              return `
+                <tr class="${financeiro && !resolvido ? "linha-financeira" : ""}">
+                  <td>
+                    <span class="pill ${financeiro ? "pill-prioridade" : "pill-normal"}">
+                      ${financeiro ? "ALTA • FINANCEIRO" : "Normal"}
+                    </span>
+                  </td>
+                  <td>${escapar(t.data)}</td>
+                  <td><strong>${escapar(t.usuario)}</strong></td>
+                  <td>${escapar(t.mensagem)}</td>
+                  <td><span class="pill ${resolvido ? "pill-resolvido" : "pill-aberto"}">${escapar(t.status)}</span></td>
+                  <td>
+                    <button type="button" class="btn-sm ${resolvido ? "btn-secondary" : "btn-success"}" onclick="${resolvido ? `alternarStatusSAC(${t.id})` : `abrirBatePapoResolucao(${t.id})`}">
+                      ${resolvido ? "Reabrir" : "Resolver"}
+                    </button>
+                  </td>
+                </tr>
+              `;
+            })
+            .join("");
+        }
+
+        const tbodyEventos = document.getElementById("tabela-eventos");
+        if (estado.eventos.length === 0) {
+          tbodyEventos.innerHTML = `<tr><td colspan="3" class="muted">Nenhum evento registrado.</td></tr>`;
+        } else {
+          tbodyEventos.innerHTML = estado.eventos
+            .slice(0, 10)
+            .map(
+              (ev) => `
+              <tr>
+                <td>${escapar(ev.data)}</td>
+                <td><strong>${escapar(ev.funcao)}</strong></td>
+                <td>${escapar(ev.detalhe || "Registro de uso")}</td>
+              </tr>
+            `
+            )
+            .join("");
+        }
+      }
+
+      window.definirFiltroSAC = function (novoFiltro) {
+        filtroAtual = novoFiltro;
+        renderizarTudo();
+      };
+
+      window.salvarConfigSupabase = function () {
+        estado.supabase.url = document.getElementById("sb-url").value.trim();
+        estado.supabase.key = document.getElementById("sb-key").value.trim();
+        salvarEstado();
+        document.getElementById("feedback-config").textContent =
+          estado.supabase.url && estado.supabase.key
+            ? "Configuração do Supabase salva localmente no painel."
+            : "Campos vazios: mantendo funcionamento em Modo Local.";
+      };
+
+      window.ativarModoLocal = function () {
+        estado.supabase = { url: "", key: "" };
+        salvarEstado();
+        document.getElementById("feedback-config").textContent = "Modo Local ativado.";
+        renderizarTudo();
+      };
+
+      window.definirEmergencia = function (ativar) {
+        const motivo = document.getElementById("motivo-emergencia").value.trim();
+        estado.emergencia.ativa = Boolean(ativar);
+        estado.emergencia.motivo = motivo;
+        estado.eventos.unshift({
+          data: formatarDataHora(),
+          funcao: "Suporte SAC e Emergência",
+          detalhe: ativar ? `Emergência ativada: ${motivo || "Sem motivo informado"}` : "Aplicativo liberado para operação normal",
+          qtd: 1
+        });
+        salvarEstado();
+        document.getElementById("feedback-emergencia").textContent = ativar
+          ? "Emergência ativada. O status no topo foi atualizado."
+          : "Aplicativo liberado. Sistema operando normalmente.";
+        renderizarTudo();
+      };
+
+      window.adicionarTicketSAC = function () {
+        const usuarioEl = document.getElementById("sac-usuario");
+        const tipoEl = document.getElementById("sac-tipo");
+        const assuntoEl = document.getElementById("sac-assunto");
+        const usuario = usuarioEl.value.trim();
+        const tipo = tipoEl.value;
+        const assunto = assuntoEl.value.trim();
+        if (!usuario || !assunto) return;
+
+        const dataAgora = formatarDataHora();
+        const novoTicket = {
+          id: Date.now(),
+          data: dataAgora,
+          usuario,
+          mensagem: assunto,
+          tipo,
+          status: "Aberto",
+          chat: [
+            {
+              autor: "reclamante",
+              texto: assunto,
+              hora: dataAgora
+            }
+          ]
+        };
+
+        estado.sac.unshift(novoTicket);
+        estado.eventos.unshift({
+          data: dataAgora,
+          funcao: ehFinanceiro(novoTicket) ? "Gestão de Cachê / Pagamentos" : "Suporte SAC e Emergência",
+          detalhe: ehFinanceiro(novoTicket)
+            ? `Reclamação FINANCEIRA prioritária de ${usuario}`
+            : `Novo ticket de ${usuario}`,
+          qtd: 1
+        });
+
+        usuarioEl.value = "";
+        assuntoEl.value = "";
+        salvarEstado();
+        renderizarTudo();
+      };
+
+      window.alternarStatusSAC = function (id) {
+        const ticket = estado.sac.find((item) => item.id === id);
+        if (!ticket) return;
+        ticket.status = ticket.status === "Resolvido" ? "Aberto" : "Resolvido";
+        salvarEstado();
+        renderizarTudo();
+      };
+
+      window.registrarEventoAdm = function (funcao, detalhe, qtd = 1) {
+        estado.eventos.unshift({
+          data: formatarDataHora(),
+          funcao: (funcao || "Uso geral").trim(),
+          detalhe: (detalhe || "Ação registrada").trim(),
+          qtd: Number(qtd) || 1
+        });
+        salvarEstado();
+        renderizarTudo();
+      };
+
+      let ticketChatAtivoId = null;
+
+      function garantirChatTicket(ticket) {
+        if (!Array.isArray(ticket.chat) || ticket.chat.length === 0) {
+          ticket.chat = [
+            {
+              autor: "reclamante",
+              texto: ticket.mensagem || "Reclamação aberta no SAC.",
+              hora: ticket.data || formatarDataHora()
+            }
+          ];
+        }
+        return ticket.chat;
+      }
+
+      function renderizarHistoricoChat(ticket) {
+        const box = document.getElementById("chat-historico-mensagens");
+        if (!box || !ticket) return;
+        const msgs = garantirChatTicket(ticket);
+
+        box.innerHTML = msgs
+          .map((m) => {
+            const isAdm = m.autor === "adm";
+            return `
+              <div class="msg-bolha ${isAdm ? "msg-adm" : "msg-reclamante"}">
+                <div><strong>${isAdm ? "ADM" : escapar(ticket.usuario)}:</strong> ${escapar(m.texto)}</div>
+                <div class="msg-meta">${escapar(m.hora || "")}</div>
+              </div>
+            `;
+          })
+          .join("");
+
+        box.scrollTop = box.scrollHeight;
+      }
+
+      window.abrirBatePapoResolucao = function (id) {
+        const ticket = estado.sac.find((item) => item.id === id);
+        if (!ticket) return;
+
+        ticketChatAtivoId = id;
+        garantirChatTicket(ticket);
+
+        document.getElementById("chat-titulo-reclamante").textContent = `Bate-papo — ${ticket.usuario}`;
+        document.getElementById("chat-subtitulo-contato").textContent =
+          `Ticket #${ticket.id} • ${ehFinanceiro(ticket) ? "Prioridade Alta (Financeiro)" : "Atendimento Geral"}`;
+        document.getElementById("chat-contexto-ticket").innerHTML =
+          `<strong>Reclamação inicial:</strong> ${escapar(ticket.mensagem)}`;
+        document.getElementById("chat-status-ticket").textContent =
+          `Status atual: ${ticket.status}`;
+
+        renderizarHistoricoChat(ticket);
+
+        const modal = document.getElementById("modal-bate-papo-sac");
+        modal.classList.add("aberto");
+        modal.setAttribute("aria-hidden", "false");
+
+        setTimeout(() => {
+          document.getElementById("chat-input-mensagem")?.focus();
+        }, 30);
+      };
+
+      window.fecharBatePapoSAC = function () {
+        ticketChatAtivoId = null;
+        const modal = document.getElementById("modal-bate-papo-sac");
+        if (!modal) return;
+        modal.classList.remove("aberto");
+        modal.setAttribute("aria-hidden", "true");
+        document.getElementById("chat-input-mensagem").value = "";
+      };
+
+      window.enviarMensagemChatSAC = function (ev) {
+        if (ev) ev.preventDefault();
+        if (ticketChatAtivoId === null) return;
+
+        const ticket = estado.sac.find((item) => item.id === ticketChatAtivoId);
+        const input = document.getElementById("chat-input-mensagem");
+        const texto = (input.value || "").trim();
+        if (!ticket || !texto) return;
+
+        garantirChatTicket(ticket).push({
+          autor: "adm",
+          texto,
+          hora: formatarDataHora()
+        });
+
+        input.value = "";
+        salvarEstado();
+        renderizarHistoricoChat(ticket);
+      };
+
+      window.concluirResolucaoComChat = function () {
+        if (ticketChatAtivoId === null) return;
+        const ticket = estado.sac.find((item) => item.id === ticketChatAtivoId);
+        if (!ticket) return;
+
+        const input = document.getElementById("chat-input-mensagem");
+        const rascunho = (input.value || "").trim();
+        if (rascunho) {
+          garantirChatTicket(ticket).push({
+            autor: "adm",
+            texto: rascunho,
+            hora: formatarDataHora()
+          });
+          input.value = "";
+        }
+
+        ticket.status = "Resolvido";
+        estado.eventos.unshift({
+          data: formatarDataHora(),
+          funcao: ehFinanceiro(ticket) ? "Gestão de Cachê / Pagamentos" : "Suporte SAC e Emergência",
+          detalhe: `Ticket de ${ticket.usuario} resolvido via bate-papo`,
+          qtd: 1
+        });
+
+        salvarEstado();
+        renderizarTudo();
+        fecharBatePapoSAC();
+      };
+
+      renderizarTudo();
+    })();
+  </script>
+</body>
+</html>

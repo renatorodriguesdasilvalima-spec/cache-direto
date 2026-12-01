@@ -1,0 +1,3323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cachê Direto</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2f6;
+            margin: 0;
+            padding: 20px;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 12px 30px rgba(17, 30, 56, 0.08);
+        }
+        .container-login { max-width: 480px; }
+        .secao { display: none; }
+        .secao.ativa { display: block; }
+        h2 { color: #111e38; margin-top: 0; }
+        p { color: #475569; }
+
+        .abas { display: flex; gap: 8px; margin-bottom: 18px; }
+        .btn-aba-login {
+            flex: 1; padding: 10px; border: 1px solid #cbd5e1; background: #f8fafc;
+            border-radius: 8px; font-weight: bold; cursor: pointer; color: #334155;
+        }
+        .btn-aba-login.ativa { background: #111e38; color: #ffffff; border-color: #111e38; }
+
+        .form-group { margin-bottom: 14px; text-align: left; }
+        .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #1e293b; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+            font-size: 14px; font-family: inherit;
+        }
+        .acoes-login-extras {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 12px; margin-bottom: 14px; color: #475569;
+        }
+        .link-esqueci { color: #2563eb; cursor: pointer; font-weight: bold; }
+        .divisor {
+            text-align: center; border-bottom: 1px solid #e2e8f0; line-height: 0.1em;
+            margin: 18px 0; color: #64748b; font-size: 12px;
+        }
+        .divisor span { background: #ffffff; padding: 0 10px; }
+        .btn-google {
+            width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px;
+            background: #ffffff; font-weight: bold; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; gap: 8px; color: #1e293b;
+        }
+        .btn-acao {
+            width: 100%; padding: 12px; border: none; border-radius: 8px;
+            background: #2563eb; color: #ffffff; font-weight: bold; font-size: 14px;
+            cursor: pointer; margin-top: 8px;
+        }
+        .btn-acao:hover { opacity: 0.95; }
+        .btn-acao-dourado { background: #c99331; color: #ffffff; }
+        .btn-acao-som { background: #0099cc; color: #ffffff; }
+        .btn-voltar {
+            padding: 10px 16px; border: none; border-radius: 8px;
+            background: #64748b; color: #ffffff; font-weight: bold; cursor: pointer; margin-top: 8px;
+        }
+        .btn-financeiro {
+            width: 100%; padding: 11px; border: 1px solid #0284c7; border-radius: 8px;
+            background: #f0f9ff; color: #0369a1; font-weight: bold; cursor: pointer; margin-top: 8px;
+        }
+        .btn-contratar-card {
+            background: #111e38; color: #ffffff; border: none; border-radius: 8px;
+            padding: 10px 14px; font-weight: bold; cursor: pointer; flex-shrink: 0;
+        }
+        .btn-contratar-som { background: #0099cc; }
+
+        .checkbox-group { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+        .checkbox-group label { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+        .resumo-funcoes-cad {
+            margin-top: 8px; font-size: 12px; color: #1e3c72; background: #eef4ff;
+            padding: 8px 10px; border-radius: 6px; font-weight: bold;
+        }
+
+        .topo-acoes {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 14px; gap: 8px; flex-wrap: wrap;
+        }
+        .grupo-esq-topo { display: flex; gap: 8px; align-items: center; }
+        .btn-sair-conta {
+            background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155;
+            padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer;
+        }
+        .icone-sac {
+            background: #111e38; color: #ffffff; padding: 6px 12px; border-radius: 8px;
+            font-size: 12px; font-weight: bold; cursor: pointer;
+        }
+
+        .barra-funcoes-ativas {
+            display: none; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+            background: #f1f5f9; padding: 10px; border-radius: 10px;
+        }
+        .barra-funcoes-ativas.visivel { display: flex; }
+        .btn-seletor-funcao {
+            border: 1px solid #cbd5e1; background: #ffffff; color: #111e38;
+            padding: 7px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer;
+        }
+        .btn-seletor-funcao.ativa { background: #111e38; color: #ffffff; border-color: #111e38; }
+
+        .nav-grid-5 {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 8px; margin-bottom: 16px;
+        }
+        .btn-nav {
+            padding: 9px; border: 1px solid #cbd5e1; background: #f8fafc;
+            border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; color: #334155;
+        }
+        .btn-nav.ativo { background: #111e38; color: #ffffff; border-color: #111e38; }
+        .sub-painel { display: none; }
+        .sub-painel.ativo { display: block; }
+
+        .card {
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+            padding: 16px; margin-bottom: 16px; text-align: left;
+        }
+        .item-box {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px;
+            padding: 10px 12px; margin-bottom: 8px; display: flex;
+            justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .item-box.destaque { border-left: 4px solid #2563eb; }
+        .resumo-ganhos {
+            background: #f0f9ff; border: 1px solid #bae6fd; padding: 12px;
+            border-radius: 8px; display: flex; justify-content: space-between; margin-bottom: 12px;
+        }
+        .cifra-box {
+            background: #111e38; color: #f8fafc; padding: 14px; border-radius: 8px;
+            font-family: monospace; white-space: pre-line; font-size: 13px; margin-bottom: 12px;
+        }
+
+        .btn-buscar-freelance {
+            width: 100%; padding: 11px; border: 2px dashed #2563eb; background: #eff6ff;
+            color: #1e3c72; font-weight: bold; border-radius: 10px; cursor: pointer; margin-bottom: 12px;
+        }
+        .painel-freelance-modal {
+            display: none; background: #ffffff; border: 1px solid #cbd5e1;
+            border-radius: 10px; padding: 14px; margin-bottom: 14px;
+        }
+        .painel-freelance-modal.aberto { display: block; }
+        .chips-instrumentos { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+        .chip-instrumento {
+            padding: 6px 10px; border-radius: 20px; border: 1px solid #cbd5e1;
+            background: #f8fafc; font-size: 12px; font-weight: bold; cursor: pointer;
+        }
+        .chip-instrumento.ativo { background: #111e38; color: #ffffff; border-color: #111e38; }
+        .card-musico-free {
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+            padding: 10px 12px; margin-bottom: 8px; display: flex;
+            justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .card-musico-free.selecionado { border-color: #c99331; background: #fffdf5; }
+        .card-musico-free.cancelado { opacity: 0.65; background: #fef2f2; border-color: #fecaca; }
+
+        .btn-abrir-biblioteca {
+            width: 100%; padding: 10px; border: 1px solid #93c5fd; background: #eff6ff;
+            color: #1e3c72; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 10px;
+        }
+        .biblioteca-cifras-box {
+            display: none; background: #ffffff; border: 1px solid #cbd5e1;
+            border-radius: 10px; padding: 14px; margin-top: 10px;
+        }
+        .biblioteca-cifras-box.aberta { display: block; }
+        .btn-ver-cifra {
+            background: #111e38; color: #ffffff; border: none; border-radius: 6px;
+            padding: 6px 10px; font-size: 12px; font-weight: bold; cursor: pointer;
+        }
+        .btn-add-repertorio {
+            background: #2563eb; color: #ffffff; border: none; border-radius: 6px;
+            padding: 6px 10px; font-size: 12px; font-weight: bold; cursor: pointer; flex-shrink: 0;
+        }
+        .btn-add-repertorio.no-repertorio { background: #16a34a; }
+        .badge-tom {
+            display: inline-block; background: #eef4ff; color: #1e3c72; border: 1px solid #bfdbfe;
+            border-radius: 5px; padding: 2px 7px; font-size: 11px; font-weight: bold; margin-left: 6px;
+        }
+
+        /* Pedidos do Fã na Regência & Gorjeta */
+        .lista-pedidos-regencia {
+            margin-top: 12px; background: #ffffff; border: 1px solid #cbd5e1;
+            border-radius: 10px; padding: 12px;
+        }
+        .card-pedido-fa {
+            background: #f8fafc; border-left: 4px solid #c99331; border-radius: 8px;
+            padding: 10px 12px; margin-bottom: 8px; font-size: 13px;
+        }
+        .card-pedido-fa:last-child { margin-bottom: 0; }
+        .card-banda-ao-vivo {
+            background: #ffffff; border: 2px solid #e2e8f0; border-radius: 10px;
+            padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between;
+            align-items: center; gap: 10px; cursor: pointer; transition: 0.15s;
+        }
+        .card-banda-ao-vivo:hover { border-color: #2563eb; }
+        .card-banda-ao-vivo.selecionada { border-color: #16a34a; background: #f0fdf4; }
+        .box-gorjeta-fa {
+            display: none; background: #fffdf5; border: 2px solid #c99331;
+            border-radius: 12px; padding: 14px; margin-top: 14px;
+        }
+        .box-gorjeta-fa.visivel { display: block; }
+        .chips-gorjeta { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+        .chip-gorjeta {
+            background: #ffffff; border: 1px solid #cbd5e1; color: #111e38;
+            border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: bold; cursor: pointer;
+        }
+        .chip-gorjeta.ativa { background: #16a34a; color: #ffffff; border-color: #16a34a; }
+
+        .secao-titulo { margin: 18px 0 10px 0; color: #111e38; text-align: left; }
+        .botoes-escolha-servico { display: flex; gap: 10px; margin-bottom: 14px; }
+        .btn-servico-tipo {
+            flex: 1; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px;
+            background: #f8fafc; font-weight: bold; cursor: pointer; color: #111e38;
+        }
+        .btn-servico-tipo.ativo-banda { background: #111e38; color: #ffffff; border-color: #111e38; }
+        .btn-servico-tipo.ativo-som { background: #0099cc; color: #ffffff; border-color: #0099cc; }
+        .painel-filtro-box { background: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 14px; text-align: left; }
+        .chips-filtro { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+        .chip-filtro {
+            padding: 6px 12px; border-radius: 20px; border: 1px solid #cbd5e1;
+            background: #ffffff; font-size: 12px; font-weight: bold; cursor: pointer;
+        }
+        .chip-filtro.ativo { background: #111e38; color: #ffffff; border-color: #111e38; }
+        .chip-filtro.ativo-som { background: #0099cc; color: #ffffff; border-color: #0099cc; }
+
+        .progresso { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .etapa { font-size: 14px; font-weight: bold; color: #6c757d; }
+        .etapa.ativa { background: #cbd4e1; color: #111e38; padding: 5px 15px; border-radius: 5px; }
+        .card-item-sistema { background: #f8f9fa; border-radius: 12px; padding: 15px; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; border: 2px solid #e9ecef; cursor: pointer; transition: all 0.2s; }
+        .card-item-sistema:hover { border-color: #243b80; }
+        .card-item-sistema.selecionado-multiplo { border-color: #c99331; background: #fffdf5; }
+        .foto-perfil-card { width: 65px; height: 65px; border-radius: 50%; object-fit: cover; border: 2px solid #243b80; flex-shrink: 0; }
+        .info-card h4 { margin: 0 0 4px 0; font-size: 17px; color: #111e38; }
+        .info-card p { margin: 2px 0; font-size: 13px; color: #666; }
+        .valor-destaque { color: #2e8b57; font-weight: bold; font-size: 14px; }
+        .banner-opcao { background: #f8f9fa; border: 1px solid #dce4ec; padding: 12px 15px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; color: #111e38; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .banner-multiplo { background: #eef4ff; border: 1px solid #d0e1fd; color: #1e3c72; }
+        .flex-agendamento { display: flex; gap: 20px; margin: 15px 0; flex-wrap: wrap; }
+        .calendario-container { flex: 1; border: 1px solid #ddd; padding: 15px; border-radius: 10px; min-width: 260px; }
+        .calendario-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .calendario-mes { font-weight: 700; color: #111e38; }
+        .grid-calendario { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; font-size: 12px; text-align: center; }
+        .dia-semana { font-weight: bold; color: #6c757d; margin-bottom: 5px; }
+        .dia { padding: 8px; background: #f8f9fa; border-radius: 5px; cursor: pointer; color: #333; transition: all 0.2s; }
+        .dia:hover { background: #cbd4e1; }
+        .dia.vazio { background: transparent; cursor: default; }
+        .dia.selecionado { background-color: #c99331 !important; color: white !important; font-weight: bold; }
+        .horarios-bloco { display: flex; gap: 10px; margin-top: 15px; background: #f8f9fa; padding: 12px; border-radius: 8px; border: 1px solid #eee; }
+        .horario-campo { flex: 1; }
+        .horario-campo label { display: block; font-size: 11px; font-weight: bold; color: #555; margin-bottom: 4px; }
+        .horario-campo input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; text-align: center; }
+        .pagamento-secao { border-top: 1px solid #eee; margin-top: 20px; padding-top: 15px; }
+        .mp-topo { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        .mp-logo { width: 90px; height: auto; }
+        .opcoes-pagamento { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+        .opcao { display: flex; align-items: center; border: 1px solid #ddd; border-radius: 8px; padding: 10px; cursor: pointer; gap: 8px; flex: 1; min-width: 120px; background: #fafafa; }
+        .opcao:hover { border-color: #c99331; background: #fffcf8; }
+        .opcao input { cursor: pointer; width: auto; }
+        .opcao span { font-size: 13px; font-weight: 600; color: #444; }
+        .mp-ativo { color: #2e8b57; font-size: 12px; font-weight: bold; margin-top: 8px; }
+        .status-box { background: #f8f9fa; border: 2px dashed #c99331; border-radius: 12px; padding: 25px; text-align: center; margin: 20px 0; }
+        .spinner { width: 45px; height: 45px; border: 5px solid #e9ecef; border-top: 5px solid #c99331; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 15px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .resumo-detalhes { background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd; margin-top: 15px; text-align: left; font-size: 14px; line-height: 1.6; }
+        .perfil-header { background: #f1f4f9; padding: 18px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #dce4ec; }
+        .perfil-nota { background: #c99331; color: white; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 13px; display: inline-block; margin-top: 5px; }
+        .item-historico { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; margin-bottom: 12px; font-size: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); text-align: left; }
+        .status-tag { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+        .status-aguardando { background: #fff3cd; color: #856404; }
+        .status-fechado { background: #dcfce7; color: #166534; }
+        .status-cancelado-auto { background: #fee2e2; color: #991b1b; }
+        .btn-cancelar-pedido { background: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+        .btn-simular-aceite { background: #16a34a; color: white; border: none; padding: 6px 12px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 8px; margin-right: 6px; }
+
+        .linha-formulario { display: flex; gap: 10px; flex-wrap: wrap; }
+        .coluna-form { flex: 1; min-width: 180px; }
+        .galeria-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+        .midia-thumb { background: #e9ecef; border: 1px solid #ccc; border-radius: 6px; height: 70px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; color: #555; }
+        .generos-grid { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+        .tag-genero { background: #e9ecef; border: 1px solid #ccc; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .tag-genero.selecionado { background: #111e38; color: white; border-color: #111e38; }
+        .badge-ao-vivo { background: #dc3545; color: white; font-size: 11px; padding: 3px 6px; border-radius: 4px; font-weight: bold; }
+
+        #modal-chat-sac {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.65); justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-chat-box {
+            background: #ffffff; width: 95%; max-width: 520px; border-radius: 16px;
+            overflow: hidden; box-shadow: 0 20px 45px rgba(0,0,0,0.4); display: flex; flex-direction: column;
+            max-height: 90vh; text-align: left;
+        }
+        .chat-header {
+            background: #111e38; color: #ffffff; padding: 14px 18px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .chat-header-info h4 { margin: 0; font-size: 15px; }
+        .chat-header-info small { color: #93c5fd; font-size: 11px; }
+        .btn-fechar-chat {
+            background: rgba(255,255,255,0.15); color: white; border: none;
+            border-radius: 8px; padding: 6px 12px; font-weight: bold; font-size: 12px; cursor: pointer;
+        }
+        .btn-fechar-chat:hover { background: #dc2626; }
+        .chat-mensagens {
+            padding: 16px; background: #f1f5f9; flex: 1; overflow-y: auto;
+            min-height: 240px; max-height: 340px; display: flex; flex-direction: column; gap: 10px;
+        }
+        .msg-bolha {
+            max-width: 85%; padding: 10px 13px; border-radius: 12px; font-size: 13px; line-height: 1.4;
+            word-wrap: break-word;
+        }
+        .msg-suporte { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; align-self: flex-start; border-bottom-left-radius: 3px; }
+        .msg-usuario { background: #2563eb; color: #ffffff; align-self: flex-end; border-bottom-right-radius: 3px; }
+        .msg-hora { display: block; font-size: 10px; opacity: 0.75; margin-top: 4px; text-align: right; }
+        .msg-foto, .msg-video { max-width: 100%; max-height: 180px; border-radius: 8px; margin-top: 6px; display: block; }
+        .msg-audio { width: 100%; margin-top: 6px; height: 34px; }
+        .chat-controles-midia { display: flex; gap: 6px; padding: 8px 14px; background: #f8fafc; border-top: 1px solid #e2e8f0; flex-wrap: wrap; align-items: center; }
+        .btn-midia-chat { background: #e2e8f0; color: #1e293b; border: none; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.15s; }
+        .btn-midia-chat:hover { background: #cbd5e1; }
+        .btn-midia-chat.gravando { background: #dc2626; color: #ffffff; animation: pulsar 1s infinite; }
+        @keyframes pulsar { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+        .chat-envio-texto { display: flex; gap: 8px; padding: 10px 14px; background: #ffffff; border-top: 1px solid #e2e8f0; align-items: center; }
+        .chat-envio-texto input { flex: 1; padding: 10px 12px; border-radius: 20px; border: 1px solid #cbd5e1; font-size: 13px; }
+        .btn-enviar-msg { background: #16a34a; color: white; border: none; border-radius: 20px; padding: 10px 16px; font-weight: bold; font-size: 13px; cursor: pointer; }
+        .btn-enviar-msg:hover { background: #15803d; }
+
+        #modal-google {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.65); justify-content: center; align-items: center; z-index: 1001;
+        }
+        #modal-credito { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 999; }
+        .modal-conteudo { background: white; padding: 25px; border-radius: 12px; width: 90%; max-width: 480px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    </style>
+</head>
+<body>
+    <div id="main-container" class="container container-login">
+
+        <!-- 1. LOGIN & CADASTRO -->
+        <div id="secao-login" class="secao ativa">
+            <h2>Cachê Direto 💰</h2>
+            <p>Conectando bandas, músicos, som e contratantes com segurança</p>
+
+            <div class="abas">
+                <button type="button" class="btn-aba-login ativa" id="aba-login" onclick="alternarTelaLogin('login')">🔑 Já tenho Cadastro</button>
+                <button type="button" class="btn-aba-login" id="aba-cadastro" onclick="alternarTelaLogin('cadastro')">📝 Primeiro Cadastro</button>
+            </div>
+
+            <form id="form-login" onsubmit="realizarLogin(event)">
+                <div class="form-group">
+                    <label>E-mail Cadastrado:</label>
+                    <input type="email" id="login-email" placeholder="seu.email@exemplo.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Senha:</label>
+                    <input type="password" id="login-senha" placeholder="Digite sua senha" required>
+                </div>
+                <div class="acoes-login-extras">
+                    <label><input type="checkbox" id="permanecer-logado"> Permanecer logado</label>
+                    <a class="link-esqueci" onclick="esqueciSenha()">Esqueci minha senha</a>
+                </div>
+                <button type="submit" class="btn-acao">🚀 Entrar no Meu Painel</button>
+                <div class="divisor"><span>OU</span></div>
+                <button type="button" class="btn-google" onclick="loginGoogle()">
+                    <svg width="18" height="18" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.95H1.19v3.15C3.17 21.36 7.28 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.25c-.25-.72-.38-1.49-.38-2.25s.13-1.53.38-2.25V6.6H1.19C.43 8.13 0 9.87 0 12s.43 3.87 1.19 5.4l4.09-3.15z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.28 0 3.17 2.64 1.19 6.6l4.09 3.15c.95-2.84 3.6-4.95 6.72-4.95z"/>
+                    </svg>
+                    Entrar com o Google
+                </button>
+            </form>
+
+            <form id="form-cadastro" style="display: none;" onsubmit="realizarCadastro(event)">
+                <div class="form-group">
+                    <label>Nome Completo / Artista:</label>
+                    <input type="text" id="cad-nome" placeholder="Ex: Renato Rodrigues" required>
+                </div>
+                <div class="form-group">
+                    <label>E-mail:</label>
+                    <input type="email" id="cad-email" placeholder="seu.email@exemplo.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Senha:</label>
+                    <input type="password" id="cad-senha" placeholder="Mínimo 4 caracteres" required>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Conta:</label>
+                    <select id="cad-categoria" onchange="tratarMudancaCategoria()" required>
+                        <option value="contratante">🏢 Contratante (Bar, Buffet, Evento)</option>
+                        <option value="prestador">🎸 Prestador (Banda / Músico / Som)</option>
+                        <option value="fa">🎤 Fã (Radar & Pedidos)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="bloco-prestador" style="display: none;">
+                    <label>Marque as janelas que você quer cadastrar (pode escolher uma ou várias):</label>
+                    <div class="checkbox-group">
+                        <label>
+                            <input type="checkbox" class="chk-funcao-prestador" value="banda" onchange="atualizarResumoFuncoes()">
+                            <span>🥁 Banda / Grupo Musical</span>
+                        </label>
+                        <label>
+                            <input type="checkbox" class="chk-funcao-prestador" value="musico" onchange="atualizarResumoFuncoes()">
+                            <span>🎸 Músico / Freelancer</span>
+                        </label>
+                        <label>
+                            <input type="checkbox" class="chk-funcao-prestador" value="som" onchange="atualizarResumoFuncoes()">
+                            <span>🔊 Locador de Som</span>
+                        </label>
+                    </div>
+                    <div id="resumo-funcoes-cad" class="resumo-funcoes-cad">Nenhuma janela marcada ainda.</div>
+                </div>
+
+                <button type="submit" class="btn-acao" style="background: #111e38;">✅ Concluir Cadastro</button>
+            </form>
+        </div>
+
+        <!-- 2. CONTRATANTE -->
+        <div id="secao-contratante" class="secao">
+            <div class="topo-acoes">
+                <button type="button" class="btn-sair-conta" onclick="sairDaConta()">🚪 Sair</button>
+                <span class="icone-sac" onclick="abrirBatePapoSAC('Contratante')">🎧 Suporte SAC</span>
+            </div>
+            <div class="perfil-header">
+                <h2 style="margin: 0; color: #111e38; font-size: 20px;">Perfil do Contratante</h2>
+                <span class="perfil-nota">⭐ Avaliação: 4.9 / 5.0 (Excelente Contratante)</span>
+            </div>
+
+            <h3 class="secao-titulo">📜 Meu Histórico de Contratações:</h3>
+            <div id="lista-historico"></div>
+
+            <h3 class="secao-titulo">📅 1. Escolha a Data e Horário do Evento:</h3>
+            <div class="flex-agendamento" style="margin-top: 5px;">
+                <div class="calendario-container">
+                    <div class="calendario-header">
+                        <span>‹</span>
+                        <span class="calendario-mes">Dezembro 2026</span>
+                        <span>›</span>
+                    </div>
+                    <div class="grid-calendario">
+                        <div class="dia-semana">Lu</div> <div class="dia-semana">Ma</div> <div class="dia-semana">Me</div>
+                        <div class="dia-semana">Je</div> <div class="dia-semana">Ve</div> <div class="dia-semana">Sa</div> <div class="dia-semana">Do</div>
+                        <div class="dia vazio"></div> <div class="dia vazio"></div> <div class="dia vazio"></div>
+                        <div class="dia" onclick="selecionarDia(this)">1</div>
+                        <div class="dia" onclick="selecionarDia(this)">2</div>
+                        <div class="dia" onclick="selecionarDia(this)">3</div>
+                        <div class="dia" onclick="selecionarDia(this)">4</div>
+                        <div class="dia" onclick="selecionarDia(this)">5</div>
+                        <div class="dia" onclick="selecionarDia(this)">6</div>
+                        <div class="dia" onclick="selecionarDia(this)">7</div>
+                        <div class="dia" onclick="selecionarDia(this)">8</div>
+                        <div class="dia" onclick="selecionarDia(this)">9</div>
+                        <div class="dia" onclick="selecionarDia(this)">10</div>
+                        <div class="dia" onclick="selecionarDia(this)">11</div>
+                        <div class="dia" onclick="selecionarDia(this)">12</div>
+                        <div class="dia" onclick="selecionarDia(this)">13</div>
+                        <div class="dia" onclick="selecionarDia(this)">14</div>
+                        <div class="dia selecionado" onclick="selecionarDia(this)">18</div>
+                        <div class="dia" onclick="selecionarDia(this)">19</div>
+                        <div class="dia" onclick="selecionarDia(this)">20</div>
+                    </div>
+                    <div class="horarios-bloco">
+                        <div class="horario-campo">
+                            <label>Início do Evento</label>
+                            <input type="time" id="hora-inicio" value="20:00">
+                        </div>
+                        <div class="horario-campo">
+                            <label>Fim do Evento</label>
+                            <input type="time" id="hora-fim" value="00:00">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="secao-titulo" style="margin-top: 25px;">🎸 2. Escolha o Modo de Contratação:</h3>
+
+            <div class="botoes-escolha-servico">
+                <button type="button" id="btn-modo-banda" class="btn-servico-tipo ativo-banda" onclick="selecionarModoServico('banda')">
+                    🎸 Contratar Banda
+                </button>
+                <button type="button" id="btn-modo-som" class="btn-servico-tipo" onclick="selecionarModoServico('som')">
+                    🔊 Alugar Som
+                </button>
+            </div>
+
+            <div id="bloco-servico-banda">
+                <div class="painel-filtro-box">
+                    <label style="margin-bottom: 4px;">🎛️ Filtrar por Gênero Musical:</label>
+                    <div class="chips-filtro" id="filtros-genero">
+                        <button type="button" class="chip-filtro ativo" data-genero="Todos" onclick="filtrarPorGenero('Todos', this)">Todos</button>
+                        <button type="button" class="chip-filtro" data-genero="Samba & Pagode" onclick="filtrarPorGenero('Samba & Pagode', this)">Samba & Pagode</button>
+                        <button type="button" class="chip-filtro" data-genero="Pagode 90" onclick="filtrarPorGenero('Pagode 90', this)">Pagode 90</button>
+                        <button type="button" class="chip-filtro" data-genero="Axé" onclick="filtrarPorGenero('Axé', this)">Axé</button>
+                    </div>
+                </div>
+
+                <div class="banner-opcao">
+                    <span>⭐ <strong>Contratar Grupo Preferido:</strong> Escolha diretamente a sua banda favorita abaixo para a data selecionada.</span>
+                </div>
+                <div class="banner-opcao banner-multiplo">
+                    <span>🎯 <strong>Contratar Até 3 Grupos:</strong> O primeiro que aceitar fecha o evento e cancela os outros dois (com ajuste de diferença).</span>
+                    <button type="button" class="btn-acao btn-acao-dourado" style="margin: 0; width: auto; padding: 8px 15px; font-size: 13px;" onclick="iniciarContratacaoMultipla('banda')">Selecionar Até 3</button>
+                </div>
+
+                <h3 class="secao-titulo">Bandas Disponíveis para o dia <span id="label-data-escolhida">18</span>/12/2026:</h3>
+                <div id="lista-bandas-filtradas"></div>
+
+                <button type="button" id="btn-avancar-multiplo-banda" class="btn-acao btn-acao-dourado" style="display: none;" onclick="avancarParaAgendamentoMultiplo('banda')">
+                    Avançar com os Grupos Selecionados (<span id="contador-selecionados-banda">0</span>/3)
+                </button>
+            </div>
+
+            <div id="bloco-servico-som" style="display: none;">
+                <div class="painel-filtro-box">
+                    <label style="margin-bottom: 4px;">🎚️ Filtrar Locação de Som:</label>
+                    <div class="chips-filtro" id="filtros-som">
+                        <button type="button" class="chip-filtro ativo-som" data-tipo-som="Todos" onclick="filtrarPorTipoSom('Todos', this)">Todos</button>
+                        <button type="button" class="chip-filtro" data-tipo-som="Locador de Som" onclick="filtrarPorTipoSom('Locador de Som', this)">Locador de Som</button>
+                        <button type="button" class="chip-filtro" data-tipo-som="DJ" onclick="filtrarPorTipoSom('DJ', this)">DJ</button>
+                        <button type="button" class="chip-filtro" data-tipo-som="Locador de Som + DJ" onclick="filtrarPorTipoSom('Locador de Som + DJ', this)">Locador de Som + DJ</button>
+                    </div>
+                </div>
+
+                <div class="banner-opcao banner-multiplo">
+                    <span>🎯 <strong>Selecionar Até 3 Locadores de Som:</strong> Escolha quais você quer — o primeiro que aceitar fecha o evento e cancela os outros dois.</span>
+                    <button type="button" class="btn-acao btn-acao-dourado" style="margin: 0; width: auto; padding: 8px 15px; font-size: 13px;" onclick="iniciarContratacaoMultipla('som')">Selecionar Até 3</button>
+                </div>
+
+                <h3 class="secao-titulo">Opções de Som & DJ para o dia <span id="label-data-som">18</span>/12/2026:</h3>
+                <div id="lista-som-filtrada"></div>
+
+                <button type="button" id="btn-avancar-multiplo-som" class="btn-acao btn-acao-dourado" style="display: none;" onclick="avancarParaAgendamentoMultiplo('som')">
+                    Avançar com os Selecionados (<span id="contador-selecionados-som">0</span>/3)
+                </button>
+            </div>
+        </div>
+
+        <!-- 2.1 PAGAMENTO CONTRATANTE -->
+        <div id="secao-agendamento" class="secao">
+            <div class="progresso">
+                <div class="etapa ativa">1. Pagamento</div>
+                <div class="etapa">→</div>
+                <div class="etapa">2. Confirmação</div>
+            </div>
+            <h2 id="titulo-pagamento" style="font-size: 20px; color: #111e38; text-align: left; margin-bottom: 15px;">Pagamento do Agendamento</h2>
+            <div class="pagamento-secao" style="border-top: none; margin-top: 0;">
+                <div class="mp-topo">
+                    <img src="https://http2.mlstatic.com/frontend-assets/ui-navigation/5.19.0/mercadopago/logo__small@2x.png" alt="Mercado Pago" class="mp-logo">
+                    <span style="font-weight: bold; font-size: 15px;">Formas de Pagamento (Valor: <span id="valor-exibido" style="color: #2e8b57;">R$ 1.500,00</span>)</span>
+                </div>
+                <div class="opcoes-pagamento">
+                    <label class="opcao"><input type="radio" name="pagamento" checked><span>PIX</span></label>
+                    <label class="opcao"><input type="radio" name="pagamento"><span>Cartão de Crédito</span></label>
+                    <label class="opcao"><input type="radio" name="pagamento"><span>Boleto Bancário</span></label>
+                </div>
+                <div class="mp-ativo" id="mp-texto-status">✔ Processo Mercado Pago Ativo.</div>
+            </div>
+            <button type="button" class="btn-acao btn-acao-dourado" onclick="irParaConfirmacao()">Confirmar e Pagar</button>
+            <button type="button" class="btn-voltar" onclick="voltarParaContratante()">← Voltar</button>
+        </div>
+
+        <!-- 2.2 CONFIRMAÇÃO CONTRATANTE -->
+        <div id="secao-confirmacao" class="secao">
+            <div class="progresso">
+                <div class="etapa">1. Pagamento</div>
+                <div class="etapa">→</div>
+                <div class="etapa ativa">2. Confirmação</div>
+            </div>
+            <h2 style="font-size: 22px; color: #111e38; text-align: center;">Solicitação Enviada!</h2>
+            <div class="status-box">
+                <div class="spinner"></div>
+                <h3 id="texto-aguardando" style="color: #111e38; margin: 10px 0;">Aguardando confirmação...</h3>
+                <p style="color: #666; font-size: 14px; margin: 0;">Quando o primeiro aceitar, os demais selecionados na disputa são cancelados automaticamente.</p>
+                <div class="resumo-detalhes">
+                    <strong>Resumo do Pedido:</strong><br>
+                    • <strong>Contratado:</strong> <span id="resumo-nomes">-</span><br>
+                    • <strong>Data do Evento:</strong> <span id="resumo-data">-</span><br>
+                    • <strong>Valor Retido:</strong> <span id="resumo-valor" style="color: #2e8b57; font-weight: bold;">-</span><br>
+                    • <strong>Garantia:</strong> Mercado Pago
+                </div>
+            </div>
+            <button type="button" class="btn-voltar" style="width: 100%; font-weight: bold; background-color: #111e38;" onclick="voltarParaContratante()">Ir para Meu Histórico no Perfil</button>
+        </div>
+
+        <!-- BARRA COMPARTILHADA DAS JANELAS CADASTRADAS DO PRESTADOR -->
+        <div id="barra-funcoes-ativas" class="barra-funcoes-ativas">
+            <button type="button" class="btn-seletor-funcao" id="seletor-banda" data-funcao="banda" onclick="alternarJanelaPrestador('banda')">🥁 Janela Banda</button>
+            <button type="button" class="btn-seletor-funcao" id="seletor-musico" data-funcao="musico" onclick="alternarJanelaPrestador('musico')">🎸 Janela Músico</button>
+            <button type="button" class="btn-seletor-funcao" id="seletor-som" data-funcao="som" onclick="alternarJanelaPrestador('som')">🔊 Janela Locador de Som</button>
+        </div>
+
+        <!-- 3. BANDA -->
+        <div id="secao-banda" class="secao">
+            <div class="topo-acoes">
+                <div class="grupo-esq-topo">
+                    <button type="button" class="btn-sair-conta" onclick="sairDaConta()">🚪 Sair</button>
+                </div>
+                <span class="icone-sac" onclick="abrirBatePapoSAC('Banda / Grupo')">🎧 Suporte SAC</span>
+            </div>
+            <h2>🥁 Painel da Banda / Regência & Palco</h2>
+
+            <div class="nav-grid-5" id="nav-banda">
+                <button type="button" class="btn-nav ativo" id="nav-b-agenda" onclick="mudarAba('banda', 'agenda')">🎟️ Agenda</button>
+                <button type="button" class="btn-nav" id="nav-b-repertorio" onclick="mudarAba('banda', 'repertorio')">🎵 Repertório</button>
+                <button type="button" class="btn-nav" id="nav-b-regencia" onclick="mudarAba('banda', 'regencia')">⏱️ Regência</button>
+                <button type="button" class="btn-nav" id="nav-b-financeiro" onclick="mudarAba('banda', 'financeiro')">💰 Financeiro</button>
+                <button type="button" class="btn-nav" id="nav-b-perfil" onclick="mudarAba('banda', 'perfil')">⚙️ Perfil/Mídia</button>
+            </div>
+
+            <div id="sub-b-agenda" class="sub-painel ativo">
+                <div class="card">
+                    <h3>📥 Solicitações de Show & Agenda</h3>
+                    <div class="item-box destaque">
+                        <div><strong>Bar do Zeca - Guarulhos</strong><br><small>📅 25/11/2026 • Cachê: R$ 1.800,00</small></div>
+                        <div style="display:flex; gap:5px;">
+                            <button type="button" class="btn-acao" style="width:auto; padding:6px 10px; margin:0; font-size:12px;" onclick="alert('Show aceito!')">Aceitar</button>
+                            <button type="button" class="btn-acao" style="width:auto; padding:6px 10px; margin:0; background:#dc2626; font-size:12px;" onclick="alert('Recusado!')">Recusar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-buscar-freelance" onclick="toggleBuscaFreelance()">
+                    🎸 Buscar Músico Freelance
+                </button>
+
+                <div id="painel-busca-freelance" class="painel-freelance-modal">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <strong>🎼 Escolha o Instrumento Necessário:</strong>
+                        <label style="font-size:12px; font-weight:bold; cursor:pointer; display:flex; align-items:center; gap:5px;">
+                            <input type="checkbox" id="chk-escolha-tres" onchange="alternarEscolhaTres(this.checked)">
+                            Escolha até 3 (1º que aceitar cancela os outros 2)
+                        </label>
+                    </div>
+
+                    <div class="chips-instrumentos" id="chips-instrumentos">
+                        <button type="button" class="chip-instrumento ativo" onclick="selecionarInstrumentoFree('Todos', this)">Todos</button>
+                        <button type="button" class="chip-instrumento" onclick="selecionarInstrumentoFree('Cavaquinho', this)">Cavaquinho</button>
+                        <button type="button" class="chip-instrumento" onclick="selecionarInstrumentoFree('Violão 7 Cordas', this)">Violão 7 Cordas</button>
+                        <button type="button" class="chip-instrumento" onclick="selecionarInstrumentoFree('Tantã / Percussão', this)">Tantã / Percussão</button>
+                        <button type="button" class="chip-instrumento" onclick="selecionarInstrumentoFree('Pandeiro', this)">Pandeiro</button>
+                        <button type="button" class="chip-instrumento" onclick="selecionarInstrumentoFree('Teclado', this)">Teclado</button>
+                        <button type="button" class="chip-instrumento" onclick="selecionarInstrumentoFree('Bateria', this)">Bateria</button>
+                        <button type="button" class="chip-instrumento" onclick="selecionarInstrumentoFree('Contrabaixo', this)">Contrabaixo</button>
+                    </div>
+
+                    <div id="lista-freelancers-instrumento"></div>
+
+                    <button type="button" id="btn-enviar-ate-tres" class="btn-acao btn-acao-dourado" style="display:none; margin-top:8px;" onclick="enviarConviteAteTres()">
+                        Convidar Selecionados (<span id="qtd-tres-musicos">0</span>/3)
+                    </button>
+
+                    <div id="status-disputa-freelance" style="margin-top:12px;"></div>
+                </div>
+            </div>
+
+            <div id="sub-b-repertorio" class="sub-painel">
+                <div class="card">
+                    <h3>🎶 Repertório da Banda</h3>
+                    <div id="lista-repertorio-banda"></div>
+
+                    <button type="button" class="btn-abrir-biblioteca" onclick="toggleBibliotecaCifras('banda')">
+                        📚 Biblioteca de Cifras
+                    </button>
+
+                    <div id="biblioteca-box-banda" class="biblioteca-cifras-box">
+                        <h3 style="margin-bottom: 6px;">📚 Biblioteca de Cifras (Banda e Músico)</h3>
+                        <p style="font-size: 12px; margin-bottom: 10px;">Cifras compartilhadas entre banda e músico. Clique em <strong>Adicionar no Repertório</strong> para incluir no repertório da banda.</p>
+
+                        <div class="linha-formulario">
+                            <div class="coluna-form" style="flex: 2;">
+                                <label>Música / Artista:</label>
+                                <input type="text" id="nova-cifra-titulo-banda" placeholder="Ex: Reinventar - Belo">
+                            </div>
+                            <div class="coluna-form" style="flex: 1; min-width: 110px;">
+                                <label>Tom:</label>
+                                <input type="text" id="nova-cifra-tom-banda" placeholder="Ex: G">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 8px;">
+                            <label>Cifra / Acordes (opcional):</label>
+                            <textarea id="nova-cifra-letra-banda" rows="2" placeholder="[G] [D/F#] [Em] [C] ..."></textarea>
+                        </div>
+                        <button type="button" class="btn-acao" style="margin-top: 0; margin-bottom: 14px;" onclick="adicionarNaBibliotecaGeral('banda')">+ Salvar na Biblioteca de Cifras</button>
+
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <input type="text" id="busca-biblioteca-banda" placeholder="🔎 Buscar cifra na biblioteca..." onkeyup="renderizarCifras('banda')">
+                        </div>
+                        <div id="lista-biblioteca-banda"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sub-b-regencia" class="sub-painel">
+                <div class="card">
+                    <h3>⏱️ Regência ao Vivo (Sincronizada)</h3>
+                    <p style="font-size:12px;">Link para os músicos do grupo:</p>
+                    <input type="text" value="https://cachedireto.app/live/quinto-ato" readonly style="margin-bottom:10px; background:#f1f5f9;">
+<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+  <button type="button" onclick="gerarLinkEQrCifras('banda')">🔗 Gerar Link &amp; QR Code (Só Cifras)</button>
+<button type="button" onclick="copiarLinkCifras()">📋 Copiar Link</button>
+</div>
+<div id="area-qr-cifras" style="margin-bottom:12px; display:none; padding:10px; background:#f8fafc; border-radius:8px; color:#0f172a;">
+  <div id="qr-cifras-container"></div>
+  <small id="info-link-cifras" style="display:block; margin-top:6px; word-break:break-all;"></small>
+</div>
+<div id="barra-beats-musica" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; padding:8px; border-radius:8px; background:#f8fafc; border:1px solid #cbd5e1; color:#0f172a;">
+  <button type="button" id="btn-beats-play" onclick="toggleScrollBeats()">▶ Play Beats</button>
+
+  <label style="display:flex; align-items:center; gap:4px; font-weight:600;">
+    Música:
+    <select id="seletor-musica-beats" onchange="aoTrocarMusicaBeats()" style="padding:4px 6px; border:1px solid #94a3b8; border-radius:6px; background:#fff; color:#0f172a;">
+      <option value="instinto">1. Instinto - Gamadinho</option>
+      <option value="amor-a-tres">Foi um amor a três</option>
+      <option value="outra-1">Música 3 (Personalizada)</option>
+      <option value="outra-2">Música 4 (Personalizada)</option>
+    </select>
+  </label>
+
+  <label style="display:flex; align-items:center; gap:4px; font-weight:600;">
+    Beats da música:
+    <input type="number" id="quadro-beats-musica" value="95" min="30" max="240" step="1"
+      oninput="salvarBeatsDaMusicaSelecionada()"
+      style="width:68px; padding:4px 6px; border:1px solid #94a3b8; border-radius:6px; text-align:center; background:#fff; color:#0f172a;">
+  </label>
+
+  <button type="button" id="btn-sensibilidade-toque" onclick="alternarSensibilidadeToque()">Sensibilidade: Média</button>
+  <span id="badge-ritmo-beats" style="font-size:13px; font-weight:700; color:#0f172a;">95 beats | 1.00x</span>
+</div>
+<style>
+.cifra-box {
+  max-height: 60vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+</style>
+<script>
+(() => {
+  const STORAGE_KEY = 'cache_direto_beats_por_musica_v2';
+  const beatsPadrao = {
+    'instinto - gamadinho': 95,
+    'samba de dom': 80
+  };
+
+  let mapaBeats = {};
+  try {
+    mapaBeats = Object.assign({}, beatsPadrao, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+  } catch (e) {
+    mapaBeats = Object.assign({}, beatsPadrao);
+  }
+
+  const perfisSensibilidade = [
+    { nome: 'Média', ganho: 0.35 },
+    { nome: 'Alta',  ganho: 0.65 },
+    { nome: 'Baixa', ganho: 0.18 },
+    { nome: 'Off',   ganho: 0.00 }
+  ];
+
+  let perfilIdx = 0;
+  let tocando = false;
+  let multiplicadorVel = 1.0;
+  let ultimoY = null;
+  let ultimoTempoToque = null;
+  let timeoutNormalizar = null;
+  let rafId = null;
+  let ultimoFrame = null;
+  let restoPx = 0;
+  let pausarObserver = false;
+  let ultimaAssinaturaLista = '';
+
+  const PX_POR_BEAT = 28;
+
+  function normalizarChave(nome) {
+    return (nome || '')
+      .replace(/^\s*\d+[\s.\-–—)]*/, '')
+      .replace(/\s*\(Tom:.*?\)\s*$/i, '')
+      .trim()
+      .toLowerCase();
+  }
+
+function obterMusicasDoRepertorio() {
+  const container = document.querySelector('#sub-b-repertorio') || document.body;
+  const botoesRegencia = Array.from(container.querySelectorAll('button')).filter(
+    btn => /regência/i.test(btn.textContent || '')
+  );
+
+  const musicas = [];
+  for (const btn of botoesRegencia) {
+    const item = btn.closest('.card, li, .item, [draggable="true"], div');
+    if (!item) continue;
+
+    const textoLimpo = (item.innerText || '')
+      .replace(/Regência/gi, '')
+      .replace(/Remover/gi, '')
+      .replace(/Tom:\s*[A-G][#b]?m?/gi, '')
+      .split('\n')
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    const linhaTitulo = textoLimpo.find(
+      l => !/repertório da banda|biblioteca de cifras/i.test(l) && l.length > 2
+    );
+
+    if (linhaTitulo) {
+      const chave = normalizarChave(linhaTitulo);
+      if (chave && !musicas.some(m => m.chave === chave)) {
+        musicas.push({
+          chave,
+          titulo: linhaTitulo.replace(/^\s*\d+[\s.\-–—)]*/, '').trim()
+        });
+      }
+    }
+  }
+
+  return musicas;
+}
+  function sincronizarSeletorComRepertorio(manterChaveAtual = true) {
+    if (pausarObserver) return;
+    const sel = document.getElementById('seletor-musica-beats');
+function sincronizarSeletorComRepertorio(manterChaveAtual = true) {
+  if (pausarObserver) return;
+  const sel = document.getElementById('seletor-musica-beats');
+  if (!sel) return;
+
+  const lista = obterMusicasDoRepertorio();
+  const assinatura = lista.map(m => m.chave).join('|');
+  if (assinatura === ultimaAssinaturaLista && sel.options.length === lista.length) {
+    return;
+  }
+  ultimaAssinaturaLista = assinatura;
+
+  pausarObserver = true;
+  try {
+    const chaveAnterior = manterChaveAtual ? sel.value : '';
+    sel.innerHTML = '';
+
+    lista.forEach((m, idx) => {
+      const opt = document.createElement('option');
+      opt.value = m.chave;
+      opt.textContent = `${idx + 1}. ${m.titulo}`;
+      sel.appendChild(opt);
+    });
+
+    if (chaveAnterior && lista.some(m => m.chave === chaveAnterior)) {
+      sel.value = chaveAnterior;
+    } else if (lista.length > 0) {
+      sel.value = lista[0].chave;
+    }
+
+    carregarBeatsDaMusicaAtual();
+  } finally {
+    setTimeout(() => {
+      pausarObserver = false;
+    }, 60);
+  }
+}
+
+  }
+
+  function getMusicaKey() {
+    const sel = document.getElementById('seletor-musica-beats');
+    return sel ? normalizarChave(sel.value) : 'instinto - gamadinho';
+  }
+
+  function getBeatsAtual() {
+    const input = document.getElementById('quadro-beats-musica');
+    return Math.max(30, Math.min(240, Number(input?.value) || 95));
+  }
+
+  function atualizarBadge() {
+    const badge = document.getElementById('badge-ritmo-beats');
+    if (badge) {
+      badge.textContent = `${getBeatsAtual()} beats | ${multiplicadorVel.toFixed(2)}x`;
+    }
+  }
+
+  function carregarBeatsDaMusicaAtual() {
+    const input = document.getElementById('quadro-beats-musica');
+    const chave = getMusicaKey();
+    if (input) {
+      input.value = mapaBeats[chave] || 95;
+    }
+    multiplicadorVel = 1.0;
+    atualizarBadge();
+  }
+
+  window.salvarBeatsDaMusicaSelecionada = function() {
+    const chave = getMusicaKey();
+    const beats = getBeatsAtual();
+    mapaBeats[chave] = beats;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(mapaBeats));
+    } catch (e) {}
+    atualizarBadge();
+  };
+
+  window.aoTrocarMusicaBeats = function() {
+    carregarBeatsDaMusicaAtual();
+  };
+
+function rolarTela(deltaPx) {
+  restoPx += deltaPx;
+  const inteiro = Math.trunc(restoPx);
+  if (inteiro === 0) return;
+  restoPx -= inteiro;
+
+  const caixa = document.querySelector('.cifra-box');
+  if (caixa && caixa.scrollHeight > caixa.clientHeight + 2) {
+    caixa.scrollTop += inteiro;
+  }
+}
+
+window.alternarSensibilidadeToque = function() {
+    const btn = document.getElementById('btn-sensibilidade-toque');
+    perfilIdx = (perfilIdx + 1) % perfisSensibilidade.length;
+const perfil = perfisSensibilidade[perfilIdx];
+    if (btn) btn.textContent = `Sensibilidade: ${perfil.nome}`;
+    if (perfil.ganho === 0) multiplicadorVel = 1.0;
+    atualizarBadge();
+  };
+
+  function aplicarVelocidadeDoToque(deltaY, dtSegundos) {
+    const perfil = perfisSensibilidade[perfilIdx];
+    if (!tocando || perfil.ganho === 0 || dtSegundos <= 0) return;
+
+    const velPxPorSeg = Math.abs(deltaY) / dtSegundos;
+    if (velPxPorSeg < 15) return;
+
+    const passoAjuste = Math.min(perfil.ganho, (velPxPorSeg / 1800) * perfil.ganho);
+
+    if (deltaY < 0) {
+      multiplicadorVel = Math.min(1.5, multiplicadorVel + passoAjuste);
+    } else {
+      multiplicadorVel = Math.max(0.5, multiplicadorVel - passoAjuste);
+    }
+
+    atualizarBadge();
+    clearTimeout(timeoutNormalizar);
+    timeoutNormalizar = setTimeout(() => {
+      multiplicadorVel = 1.0;
+      atualizarBadge();
+    }, 2000);
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length) {
+      ultimoY = e.touches[0].clientY;
+      ultimoTempoToque = performance.now();
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!e.touches.length || ultimoY === null || ultimoTempoToque === null) return;
+    const agora = performance.now();
+    const atualY = e.touches[0].clientY;
+    const deltaY = atualY - ultimoY;
+    const dt = (agora - ultimoTempoToque) / 1000;
+
+    ultimoY = atualY;
+    ultimoTempoToque = agora;
+    aplicarVelocidadeDoToque(deltaY, dt);
+  }, { passive: true });
+
+  let ultimoWheelTempo = null;
+  document.addEventListener('wheel', (e) => {
+    const agora = performance.now();
+    const dt = ultimoWheelTempo ? (agora - ultimoWheelTempo) / 1000 : 0.05;
+    ultimoWheelTempo = agora;
+    aplicarVelocidadeDoToque(e.deltaY, dt);
+  }, { passive: true });
+
+  function loop(agora) {
+    if (!tocando) return;
+    if (ultimoFrame === null) ultimoFrame = agora;
+
+    const dt = Math.min(0.1, (agora - ultimoFrame) / 1000);
+    ultimoFrame = agora;
+
+    const beats = getBeatsAtual();
+    const beatsPorSegundo = (beats / 60) * multiplicadorVel;
+    const deltaPx = beatsPorSegundo * PX_POR_BEAT * dt;
+
+    rolarTela(deltaPx);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.toggleScrollBeats = function() {
+    tocando = !tocando;
+    const btn = document.getElementById('btn-beats-play');
+    if (tocando) {
+      ultimoFrame = performance.now();
+      restoPx = 0;
+      if (btn) btn.textContent = '⏸ Pausar Beats';
+      rafId = requestAnimationFrame(loop);
+    } else {
+      if (btn) btn.textContent = '▶ Play Beats';
+      cancelAnimationFrame(rafId);
+      ultimoFrame = null;
+      multiplicadorVel = 1.0;
+      atualizarBadge();
+    }
+  };
+
+  let timerDebounce = null;
+  const alvoRepertorio = document.querySelector('#sub-b-repertorio') || document.body;
+  const observer = new MutationObserver(() => {
+    if (pausarObserver) return;
+    clearTimeout(timerDebounce);
+    timerDebounce = setTimeout(() => sincronizarSeletorComRepertorio(true), 120);
+  });
+  observer.observe(alvoRepertorio, { childList: true, subtree: true });
+
+  sincronizarSeletorComRepertorio(false);
+})();
+</script>
+<script>
+(() => {
+  const perfisSensibilidade = [
+    { nome: 'Média', ganho: 0.35 },
+    { nome: 'Alta',  ganho: 0.65 },
+    { nome: 'Baixa', ganho: 0.18 },
+    { nome: 'Off',   ganho: 0.00 }
+  ];
+
+  let perfilIdx = 0;
+  let tocando = false;
+  let multiplicadorVel = 1.0;
+  let ultimoY = null;
+  let ultimoTempoToque = null;
+  let timeoutNormalizar = null;
+  let rafId = null;
+  let ultimoFrame = null;
+
+  // Ajuste quantos pixels rolam por beat no seu layout
+  const PX_POR_BEAT = 26;
+  const beatsPorMusica = {};
+
+  function obterChaveMusicaAtual() {
+    const box = document.querySelector('.cifra-box');
+    const primeiraLinha = (box?.textContent || '').trim().split('\n')[0] || 'padrao';
+    return primeiraLinha.slice(0, 60);
+  }
+
+  window.salvarBeatsMusicaAtual = function() {
+    const input = document.getElementById('quadro-beats-musica');
+    const val = Math.max(30, Number(input?.value) || 95);
+    beatsPorMusica[obterChaveMusicaAtual()] = val;
+    atualizarBadge(val);
+  };
+
+  function sincronizarBeatsDaMusica() {
+    const input = document.getElementById('quadro-beats-musica');
+    if (!input) return;
+    const chave = obterChaveMusicaAtual();
+    if (beatsPorMusica[chave]) {
+      input.value = beatsPorMusica[chave];
+    }
+    atualizarBadge(Math.max(30, Number(input.value) || 95));
+  }
+
+  function atualizarBadge(beats) {
+    const badge = document.getElementById('badge-ritmo-beats');
+    if (badge) {
+      badge.textContent = `${beats} beats | ${multiplicadorVel.toFixed(2)}x`;
+    }
+  }
+
+  function getAlvoScroll() {
+    return document.querySelector('.cifra-box') || document.querySelector('#caixa-cifra') || null;
+  }
+
+function rolarAlvo(deltaPx) {
+  const alvo = getAlvoScroll();
+  if (!alvo) return;
+  alvo.scrollTop += deltaPx;
+}
+  window.alternarSensibilidadeToque = function() {
+    perfilIdx = (perfilIdx + 1) % perfisSensibilidade.length;
+    const perfil = perfisSensibilidade[perfilIdx];
+    const btn = document.getElementById('btn-sensibilidade-toque');
+    if (btn) btn.textContent = `Sensibilidade: ${perfil.nome}`;
+    if (perfil.ganho === 0) multiplicadorVel = 1.0;
+    const beats = Math.max(30, Number(document.getElementById('quadro-beats-musica')?.value) || 95);
+    atualizarBadge(beats);
+  };
+
+  function aplicarVelocidadeDoToque(deltaY, dtSegundos) {
+    const perfil = perfisSensibilidade[perfilIdx];
+    if (!tocando || perfil.ganho === 0 || dtSegundos <= 0) return;
+
+    // Velocidade em px/s do gesto
+    const velPxPorSeg = Math.abs(deltaY) / dtSegundos;
+    if (velPxPorSeg < 15) return;
+
+    // Normaliza a velocidade do toque num ajuste suave entre 0.04 e o ganho do perfil
+    const passoAjuste = Math.min(perfil.ganho, (velPxPorSeg / 1800) * perfil.ganho);
+
+    // deltaY < 0 (puxou para cima / antecipou a leitura) -> aumenta um pouco a velocidade
+    // deltaY > 0 (puxou para baixo / segurou para reler) -> diminui um pouco a velocidade
+    if (deltaY < 0) {
+      multiplicadorVel = Math.min(1.5, multiplicadorVel + passoAjuste);
+    } else {
+      multiplicadorVel = Math.max(0.5, multiplicadorVel - passoAjuste);
+    }
+
+    const beats = Math.max(30, Number(document.getElementById('quadro-beats-musica')?.value) || 95);
+    atualizarBadge(beats);
+
+    clearTimeout(timeoutNormalizar);
+    timeoutNormalizar = setTimeout(() => {
+      multiplicadorVel = 1.0;
+      atualizarBadge(beats);
+    }, 2000);
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length) {
+      ultimoY = e.touches[0].clientY;
+      ultimoTempoToque = performance.now();
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!e.touches.length || ultimoY === null || ultimoTempoToque === null) return;
+    const agora = performance.now();
+    const atualY = e.touches[0].clientY;
+    const deltaY = atualY - ultimoY;
+    const dt = (agora - ultimoTempoToque) / 1000;
+
+    ultimoY = atualY;
+    ultimoTempoToque = agora;
+    aplicarVelocidadeDoToque(deltaY, dt);
+  }, { passive: true });
+
+  let ultimoWheelTempo = null;
+  document.addEventListener('wheel', (e) => {
+    const agora = performance.now();
+    const dt = ultimoWheelTempo ? (agora - ultimoWheelTempo) / 1000 : 0.05;
+    ultimoWheelTempo = agora;
+    aplicarVelocidadeDoToque(e.deltaY, dt);
+  }, { passive: true });
+
+  function loop(agora) {
+    if (!tocando) return;
+    if (ultimoFrame === null) ultimoFrame = agora;
+
+    const dt = (agora - ultimoFrame) / 1000;
+    ultimoFrame = agora;
+
+    sincronizarBeatsDaMusica();
+    const beats = Math.max(30, Number(document.getElementById('quadro-beats-musica')?.value) || 95);
+    const beatsPorSegundo = (beats / 60) * multiplicadorVel;
+    const deltaPx = beatsPorSegundo * PX_POR_BEAT * dt;
+
+    rolarAlvo(deltaPx);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.toggleScrollBeats = function() {
+    tocando = !tocando;
+    const btn = document.getElementById('btn-beats-play');
+    if (tocando) {
+      ultimoFrame = performance.now();
+      if (btn) btn.textContent = '⏸ Pausar Beats';
+      rafId = requestAnimationFrame(loop);
+    } else {
+      if (btn) btn.textContent = '▶ Play Beats';
+      cancelAnimationFrame(rafId);
+      ultimoFrame = null;
+      multiplicadorVel = 1.0;
+      const beats = Math.max(30, Number(document.getElementById('quadro-beats-musica')?.value) || 95);
+      atualizarBadge(beats);
+    }
+  };
+})();
+</script>
+}
+                    <div class="cifra-box">[D] [A7] [Bm] [G]
+Foi um amor a três...</div>
+
+                    <div class="lista-pedidos-regencia">
+                        <h3 style="margin-bottom: 8px;">🎤 Pedidos & Dedicatórias do Público (Regente / Banda)</h3>
+                        <div id="pedidos-regencia-banda"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sub-b-financeiro" class="sub-painel">
+                <div class="card">
+                    <h3>📊 Resumo de Ganhos</h3>
+                    <div class="resumo-ganhos"><div><strong>Ganhos no Mês:</strong></div><div style="font-weight:bold; color:#0369a1;">R$ 5.400,00</div></div>
+                    <div class="form-group"><label>Solicitar Saque (Saldo: R$ 1.800,00):</label><input type="text" placeholder="Chave Pix"></div>
+                    <button type="button" class="btn-acao" onclick="alert('✅ Saque solicitado!')">💳 Solicitar Saque via Pix</button>
+                </div>
+            </div>
+
+            <div id="sub-b-perfil" class="sub-painel">
+                <div class="card">
+                    <h3>❄️ Configurações do Show & Vitrine</h3>
+                    <div class="form-group"><label>Nome da Banda:</label><input type="text" value="Grupo Quinto Ato"></div>
+                    <div class="form-group"><label>Cachê Padrão (R$):</label><input type="text" value="1.500,00"></div>
+                    <div style="display:flex; gap:6px;">
+                        <div class="form-group" style="flex:1;"><label>Duração:</label><input type="text" value="4 Horas"></div>
+                        <div class="form-group" style="flex:1;"><label>Seguidas:</label><input type="text" value="1h30"></div>
+                        <div class="form-group" style="flex:1;"><label>Intervalo:</label><input type="text" value="20 min"></div>
+                    </div>
+                    <div class="form-group"><label>Foto de Perfil:</label><input type="file"></div>
+                    <div class="form-group"><label>Fotos da Galeria:</label><input type="file" multiple></div>
+                    <button type="button" class="btn-acao" onclick="alert('✅ Salvo com sucesso!')">Salvar Alterações</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. MÚSICO FREELANCER -->
+        <div id="secao-musico" class="secao">
+            <div class="topo-acoes">
+                <div class="grupo-esq-topo">
+                    <button type="button" class="btn-sair-conta" onclick="sairDaConta()">🚪 Sair</button>
+                </div>
+                <span class="icone-sac" onclick="abrirBatePapoSAC('Músico Freelancer')">🎧 Suporte SAC</span>
+            </div>
+            <h2>🎸 Painel do Músico Freelancer</h2>
+
+            <div class="nav-grid-5" id="nav-musico">
+                <button type="button" class="btn-nav ativo" id="nav-m-agenda" onclick="mudarAba('musico', 'agenda')">🎟️ Convites</button>
+                <button type="button" class="btn-nav" id="nav-m-repertorio" onclick="mudarAba('musico', 'repertorio')">🎵 Repertório</button>
+                <button type="button" class="btn-nav" id="nav-m-regencia" onclick="mudarAba('musico', 'regencia')">⏱️ Regência</button>
+                <button type="button" class="btn-nav" id="nav-m-financeiro" onclick="mudarAba('musico', 'financeiro')">💰 Financeiro</button>
+                <button type="button" class="btn-nav" id="nav-m-perfil" onclick="mudarAba('musico', 'perfil')">⚙️ Perfil/Mídia</button>
+            </div>
+
+            <div id="sub-m-agenda" class="sub-painel ativo">
+                <div class="card">
+                    <h3>📥 Convites de Bandas para Tocar</h3>
+                    <div class="item-box destaque">
+                        <div><strong>Banda Os Travessos</strong><br><small>📅 30/11/2026 • Cachê: R$ 500,00</small></div>
+                        <div style="display:flex; gap:5px;">
+                            <button type="button" class="btn-acao" style="width:auto; padding:6px 10px; margin:0; font-size:12px;" onclick="alert('Convite Aceito!')">Aceitar</button>
+                            <button type="button" class="btn-acao" style="width:auto; padding:6px 10px; margin:0; background:#dc2626; font-size:12px;" onclick="alert('Recusado!')">Recusar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sub-m-repertorio" class="sub-painel">
+                <div class="card">
+                    <h3>🎶 Repertório do Músico</h3>
+                    <div id="lista-repertorio-musico"></div>
+
+                    <button type="button" class="btn-abrir-biblioteca" onclick="toggleBibliotecaCifras('musico')">
+                        📚 Biblioteca de Cifras
+                    </button>
+
+                    <div id="biblioteca-box-musico" class="biblioteca-cifras-box">
+                        <h3 style="margin-bottom: 6px;">📚 Biblioteca de Cifras (Banda e Músico)</h3>
+                        <p style="font-size: 12px; margin-bottom: 10px;">Cifras compartilhadas entre banda e músico. Clique em <strong>Adicionar no Repertório</strong> para incluir no seu repertório.</p>
+
+                        <div id="placar-pontos-musico" style="background:#eef4ff;border:1px solid #bfdbfe;color:#1e3c72;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:bold;margin-bottom:10px;">
+                            ⭐ Pontuação atual deste músico: 0 pts (cada cifra = +10 pts • mais pontos = prioridade nos convites das bandas)
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Músico que está contribuindo (ganha +10 pts por cifra):</label>
+                            <select id="musico-contribuidor-select" onchange="renderizarCifras('musico')"></select>
+                        </div>
+
+                        <div class="linha-formulario">
+                            <div class="coluna-form" style="flex: 2;">
+                                <label>Música / Artista:</label>
+                                <input type="text" id="nova-cifra-titulo-musico" placeholder="Ex: Timidez - Fundo de Quintal">
+                            </div>
+                            <div class="coluna-form" style="flex: 1; min-width: 110px;">
+                                <label>Tom:</label>
+                                <input type="text" id="nova-cifra-tom-musico" placeholder="Ex: C">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 8px;">
+                            <label>Cifra / Acordes (opcional):</label>
+                            <textarea id="nova-cifra-letra-musico" rows="2" placeholder="[C] [G7] [Am] [F] ..."></textarea>
+                        </div>
+                        <button type="button" class="btn-acao" style="margin-top: 0; margin-bottom: 14px;" onclick="adicionarNaBibliotecaGeral('musico')">+ Salvar na Biblioteca de Cifras</button>
+
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <input type="text" id="busca-biblioteca-musico" placeholder="🔎 Buscar cifra na biblioteca..." onkeyup="renderizarCifras('musico')">
+                        </div>
+                        <div id="lista-biblioteca-musico"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sub-m-regencia" class="sub-painel">
+                <div class="card">
+                    <h3>⏱️ Regência ao Vivo (Palco / Músico Regente)</h3>
+                    <div class="cifra-box">[D] [A7] [Bm] [G]
+Foi um amor a três...</div>
+
+                    <div class="lista-pedidos-regencia">
+                        <h3 style="margin-bottom: 8px;">🎤 Pedidos & Dedicatórias na Tela do Músico Regente</h3>
+                        <div id="pedidos-regencia-musico"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sub-m-financeiro" class="sub-painel">
+                <div class="card">
+                    <h3>📊 Resumo de Ganhos</h3>
+                    <div class="resumo-ganhos"><div><strong>Ganhos no Mês:</strong></div><div style="font-weight:bold; color:#0369a1;">R$ 2.500,00</div></div>
+                    <div class="form-group"><label>Chave Pix para Saque:</label><input type="text" placeholder="Sua Chave Pix"></div>
+                    <button type="button" class="btn-acao" onclick="alert('✅ Saque solicitado!')">Solicitar Saque</button>
+                </div>
+            </div>
+
+            <div id="sub-m-perfil" class="sub-painel">
+                <div class="card">
+                    <h3>❄️ Configurações de Cachê & Mídia</h3>
+                    <div class="form-group"><label>Nome Artístico:</label><input type="text" value="Renato (Cavaquista)"></div>
+                    <div class="form-group"><label>Quanto Cobra por Apresentação (R$):</label><input type="text" value="500,00"></div>
+                    <div style="display:flex; gap:6px;">
+                        <div class="form-group" style="flex:1;"><label>Duração Total:</label><input type="text" value="4 Horas"></div>
+                        <div class="form-group" style="flex:1;"><label>Seguidas:</label><input type="text" value="1h30"></div>
+                        <div class="form-group" style="flex:1;"><label>Intervalo:</label><input type="text" value="20 min"></div>
+                    </div>
+                    <div class="form-group"><label>Foto de Perfil:</label><input type="file"></div>
+                    <div class="form-group"><label>Fotos/Vídeos Tocando:</label><input type="file" multiple></div>
+                    <button type="button" class="btn-acao" onclick="alert('✅ Perfil atualizado!')">Salvar Perfil</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. LOCADOR DE SOM -->
+        <div id="secao-som" class="secao">
+            <div class="topo-acoes">
+                <button type="button" class="btn-sair-conta" onclick="sairDaConta()">🚪 Sair</button>
+                <span class="icone-sac" onclick="abrirBatePapoSAC('Locador de Som')">🎧 Suporte SAC</span>
+            </div>
+            <h2>🔊 Locação de Som & Equipamentos</h2>
+            <div class="card" style="border-left: 4px solid #0099cc;">
+                <strong>Definir Valores, Duração e Kit de Som:</strong>
+                <div class="linha-formulario" style="margin-top: 8px;">
+                    <div class="coluna-form">
+                        <label style="font-size: 13px; font-weight: bold;">Valor da Locação (R$):</label>
+                        <input type="text" value="450,00">
+                    </div>
+                    <div class="coluna-form">
+                        <label style="font-size: 13px; font-weight: bold;">Duração:</label>
+                        <input type="text" value="5 Horas">
+                    </div>
+                </div>
+                <label style="font-size: 13px; font-weight: bold; margin-top: 10px; display: block;">Galeria de Mídia (Fotos e Vídeos dos Equipamentos):</label>
+                <div class="galeria-grid">
+                    <div class="midia-thumb">🖼️ PA 1</div>
+                    <div class="midia-thumb">🖼️ Mesa</div>
+                    <div class="midia-thumb">🎥 Vídeo</div>
+                </div>
+                <label style="font-size: 13px; font-weight: bold; margin-top: 10px; display: block;">Inventário Técnico:</label>
+                <textarea rows="3">2 Caixas Ativas 15", 2 Subwoofers 18", Mesa Digital 16ch, 4 Mic sem fio.</textarea>
+                <button type="button" class="btn-acao btn-acao-som" onclick="alert('Configurações de som salvas com sucesso!')">💾 Salvar Perfil de Locação</button>
+                <button type="button" class="btn-financeiro" onclick="alert('💰 VANTAGENS DO LOCADOR DE SOM:
+
+• Fechamento de diárias sem comissões escondidas.
+• Visibilidade do kit PA para contratantes.
+• Negociação direta e segura de valores.')">💰 Financeiro & Vantagens (0% Taxa)</button>
+            </div>
+        </div>
+
+        <!-- 6. ÁREA DO FÃ -->
+        <div id="secao-fa" class="secao">
+            <div class="topo-acoes">
+                <button type="button" class="btn-sair-conta" onclick="sairDaConta()">🚪 Sair</button>
+                <span class="icone-sac" onclick="abrirBatePapoSAC('Fã')">🎧 Suporte SAC</span>
+            </div>
+            <h2>🎤 Área do Fã (Interação com o Palco & Radar)</h2>
+            <div class="card" style="border-left: 4px solid #28a745;">
+                <strong>1. Encontre e selecione a banda que está tocando no evento:</strong>
+                <input type="text" id="busca-banda" placeholder="Digite o nome do grupo..." onkeyup="buscarBanda()" style="margin-top: 8px; margin-bottom: 8px;">
+
+                <div id="lista-bandas-ao-vivo"></div>
+
+                <div id="res-banda" style="display: none; background: white; padding: 12px; border-radius: 8px; border: 1px solid #28a745; margin-top: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <strong id="nome-banda-selecionada-fa" style="font-size: 16px; color: #111e38;">Grupo Quinto Ato</strong>
+                        <span class="badge-ao-vivo">🔴 AO VIVO</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Seu Nome:</label>
+                        <input type="text" id="fa-nome-pedido" placeholder="Ex: Ana Paula">
+                    </div>
+                    <div class="form-group">
+                        <label>Nome da Música:</label>
+                        <input type="text" id="fa-musica-pedido" placeholder="Ex: Reinventar - Belo">
+                    </div>
+                    <div class="form-group">
+                        <label>Dedicatória (para quem é a música?):</label>
+                        <input type="text" id="fa-dedicatoria-pedido" placeholder="Ex: Para o meu amor Marcos / Mesa 07">
+                    </div>
+
+                    <button type="button" class="btn-acao" style="background: #28a745; color: white;" onclick="enviarPedidoParaRegente()">
+                        🎵 Enviar Pedido e Dedicatória para a Regência
+                    </button>
+
+                    <div id="aviso-timer-gorjeta" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3c72; padding:8px 10px; border-radius:8px; font-size:12px; margin-top:10px;">
+                        ⏳ Pedido enviado! Após <strong>10 minutos</strong> exibiremos a pergunta se você gostou e se quer enviar gorjeta.
+                        <button type="button" class="btn-ver-cifra" style="margin-left:6px;" onclick="exibirPerguntaGorjeta()">Simular 10 min agora</button>
+                    </div>
+                </div>
+
+                <div id="box-gorjeta-fa" class="box-gorjeta-fa">
+                    <strong style="color:#111e38; font-size:14px;">🎶 10 minutos se passaram! Você gostou do som da <span id="gorjeta-nome-banda">banda</span>?</strong>
+                    <p style="font-size:12px; margin:6px 0 10px 0;">Deseja mandar uma gorjeta para apoiar quem está no palco?</p>
+
+                    <div class="chips-gorjeta" id="chips-gorjeta">
+                        <button type="button" class="chip-gorjeta ativa" onclick="selecionarValorGorjeta(10, this)">R$ 10</button>
+                        <button type="button" class="chip-gorjeta" onclick="selecionarValorGorjeta(20, this)">R$ 20</button>
+                        <button type="button" class="chip-gorjeta" onclick="selecionarValorGorjeta(50, this)">R$ 50</button>
+                        <button type="button" class="chip-gorjeta" onclick="selecionarValorGorjeta(100, this)">R$ 100</button>
+                    </div>
+
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn-acao" style="margin:0; flex:1; min-width:170px;" onclick="confirmarGorjetaBandada()">
+                            💸 Sim, Enviar Gorjeta (<span id="label-valor-gorjeta">R$ 10,00</span>)
+                        </button>
+                        <button type="button" class="btn-voltar" style="margin:0;" onclick="dispensarGorjeta()">
+                            Gostei, mas não agora
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="border-left: 4px solid #c99331;">
+                <strong>2. Radar de Shows & Gêneros:</strong>
+                <div class="generos-grid">
+                    <span class="tag-genero selecionado" onclick="this.classList.toggle('selecionado')">🪘 Samba & Pagode</span>
+                    <span class="tag-genero selecionado" onclick="this.classList.toggle('selecionado')">🤠 Sertanejo</span>
+                    <span class="tag-genero selecionado" onclick="this.classList.toggle('selecionado')">🎸 Rock</span>
+                </div>
+                <button type="button" class="btn-acao btn-acao-dourado" onclick="alert('Radar ativado! Buscando eventos a um raio de 5km.')">📍 Ativar Radar de Geolocalização</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAIS -->
+    <div id="modal-google">
+        <div class="modal-conteudo" style="text-align: left;">
+            <h3 style="margin-top: 0; color: #111e38;">Entrar com o Google</h3>
+            <p style="font-size: 13px; margin-bottom: 14px;">Informe seu e-mail do Google para acessar ou criar seu painel rapidamente.</p>
+            <div class="form-group">
+                <label>E-mail Google:</label>
+                <input type="email" id="google-email-input" placeholder="seu.nome@gmail.com">
+            </div>
+            <div class="form-group">
+                <label>Entrar como:</label>
+                <select id="google-categoria-input">
+                    <option value="contratante">🏢 Contratante</option>
+                    <option value="prestador">🎸 Prestador (Banda / Músico / Som)</option>
+                    <option value="fa">🎤 Fã</option>
+                </select>
+            </div>
+            <button type="button" class="btn-acao" onclick="confirmarLoginGoogle()">Continuar com Google</button>
+            <button type="button" class="btn-voltar" style="width: 100%; margin-top: 8px;" onclick="fecharModalGoogle()">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="modal-chat-sac">
+        <div class="modal-chat-box">
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <h4 id="chat-titulo-perfil">🎧 Bate-Papo Suporte SAC</h4>
+                    <small id="chat-subtitulo-perfil">Envie áudio, foto, vídeo ou escreva uma mensagem</small>
+                </div>
+                <button type="button" class="btn-fechar-chat" onclick="fecharBatePapoSAC()">✕ Fechar</button>
+            </div>
+            <div id="chat-mensagens" class="chat-mensagens"></div>
+            <div class="chat-controles-midia">
+                <button type="button" class="btn-midia-chat" id="btn-gravar-audio" onclick="alternarGravacaoAudio()">🎙️ Gravar Áudio</button>
+                <button type="button" class="btn-midia-chat" onclick="document.getElementById('input-chat-audio').click()">🎵 Áudio</button>
+                <button type="button" class="btn-midia-chat" onclick="document.getElementById('input-chat-foto').click()">📷 Foto</button>
+                <button type="button" class="btn-midia-chat" onclick="document.getElementById('input-chat-video').click()">🎥 Vídeo</button>
+                <input type="file" id="input-chat-audio" accept="audio/*" style="display:none;" onchange="enviarArquivoChat(this, 'audio')">
+                <input type="file" id="input-chat-foto" accept="image/*" style="display:none;" onchange="enviarArquivoChat(this, 'foto')">
+                <input type="file" id="input-chat-video" accept="video/*" style="display:none;" onchange="enviarArquivoChat(this, 'video')">
+            </div>
+            <form class="chat-envio-texto" onsubmit="enviarTextoChat(event)">
+                <input type="text" id="input-chat-texto" placeholder="Escreva sua mensagem..." autocomplete="off">
+                <button type="submit" class="btn-enviar-msg">Enviar ➤</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-credito">
+        <div class="modal-conteudo">
+            <h3 style="color: #111e38; margin-top: 0;">Deseja usar o crédito?</h3>
+            <p id="texto-modal-credito" style="color: #666; font-size: 14px; line-height: 1.5;">
+                Deseja usar o valor de R$ <span id="credito-valor">1.500,00</span> como crédito para contratar outro grupo?
+            </p>
+            <div style="background: #f8f9fa; padding: 10px; border-radius: 6px; font-size: 13px; color: #444; margin-bottom: 15px;">
+                💡 Se o novo grupo for mais barato, devolveremos a diferença. Se for mais caro, você pagará apenas o valor restante.
+            </div>
+            <button type="button" class="btn-acao btn-acao-dourado" style="margin-top: 5px; padding: 12px;" onclick="usarCreditoNovoGrupo()">Sim, Usar Crédito / Escolher Outro</button>
+            <button type="button" class="btn-voltar" style="width: 100%; background-color: #dc3545; margin-top: 10px;" onclick="fecharModalCredito()">Não, Quero Reembolso Total</button>
+        </div>
+    </div>
+
+    <script>
+        let itensSelecionados = [];
+        let modoSelecaoMultipla = false;
+        let contextoMultiploAtual = 'banda';
+        let diaSelecionado = '18';
+        let valorFinalAgendamento = 0;
+        let indiceCancelando = null;
+        let funcoesPrestadorAtivas = [];
+
+        let modoServicoAtual = 'banda';
+        let generoFiltroAtual = 'Todos';
+        let tipoSomFiltroAtual = 'Todos';
+
+        /* Músico Freelancer (Banda -> Instrumentos + Pontuação + Escolha até 3) */
+        const PONTOS_POR_CIFRA = 10;
+        let instrumentoSelecionadoFree = 'Todos';
+        let modoEscolhaTres = false;
+        let selecionadosAteTres = [];
+        let convitesFreelanceAtuais = [];
+
+        const freelancersIniciais = [
+            { id: 'fl1', nome: 'Renato Rodrigues', instrumento: 'Cavaquinho', cache: 'R$ 500,00', cidade: 'Guarulhos - SP', pontosBase: 20 },
+            { id: 'fl2', nome: 'Léo Cavaco', instrumento: 'Cavaquinho', cache: 'R$ 480,00', cidade: 'São Paulo - SP', pontosBase: 0 },
+            { id: 'fl3', nome: 'Lucas Sampaio', instrumento: 'Violão 7 Cordas', cache: 'R$ 550,00', cidade: 'São Paulo - SP', pontosBase: 10 },
+            { id: 'fl4', nome: 'Diego Batucada', instrumento: 'Tantã / Percussão', cache: 'R$ 450,00', cidade: 'Guarulhos - SP', pontosBase: 0 },
+            { id: 'fl5', nome: 'Rafael Pandeiro', instrumento: 'Pandeiro', cache: 'R$ 450,00', cidade: 'São Paulo - SP', pontosBase: 10 },
+            { id: 'fl6', nome: 'Thiago Teclas', instrumento: 'Teclado', cache: 'R$ 520,00', cidade: 'Guarulhos - SP', pontosBase: 0 },
+            { id: 'fl7', nome: 'Bruno Batera', instrumento: 'Bateria', cache: 'R$ 530,00', cidade: 'São Paulo - SP', pontosBase: 0 },
+            { id: 'fl8', nome: 'André Baixo', instrumento: 'Contrabaixo', cache: 'R$ 500,00', cidade: 'Guarulhos - SP', pontosBase: 0 }
+        ];
+
+        function obterPontosMusicos() {
+            const salvo = JSON.parse(localStorage.getItem('cacheDireto_pontos_musicos'));
+            if (salvo && typeof salvo === 'object') return salvo;
+            const inicial = {};
+            freelancersIniciais.forEach(m => { inicial[m.id] = m.pontosBase || 0; });
+            localStorage.setItem('cacheDireto_pontos_musicos', JSON.stringify(inicial));
+            return inicial;
+        }
+
+        function salvarPontosMusicos(mapaPontos) {
+            localStorage.setItem('cacheDireto_pontos_musicos', JSON.stringify(mapaPontos));
+        }
+
+        function obterFreelancersOrdenados() {
+            const pontosMap = obterPontosMusicos();
+            return freelancersIniciais
+                .map(m => ({
+                    ...m,
+                    pontos: Number(pontosMap[m.id] || 0),
+                    cifrasAdicionadas: Math.floor(Number(pontosMap[m.id] || 0) / PONTOS_POR_CIFRA)
+                }))
+                .sort((a, b) => b.pontos - a.pontos || a.nome.localeCompare(b.nome));
+        }
+
+        function popularSeletorMusicoContribuidor() {
+            const sel = document.getElementById('musico-contribuidor-select');
+            if (!sel) return;
+            const valorAtual = sel.value;
+            sel.innerHTML = freelancersIniciais
+                .map(m => `<option value="${m.id}">${m.nome} (${m.instrumento})</option>`)
+                .join('');
+            if (valorAtual) sel.value = valorAtual;
+        }
+
+        function toggleBuscaFreelance() {
+            const painel = document.getElementById('painel-busca-freelance');
+            if (!painel) return;
+            painel.classList.toggle('aberto');
+            if (painel.classList.contains('aberto')) {
+                renderizarListaFreelancers();
+            }
+        }
+
+        function selecionarInstrumentoFree(instrumento, btnEl) {
+            instrumentoSelecionadoFree = instrumento;
+            document.querySelectorAll('#chips-instrumentos .chip-instrumento').forEach(b => b.classList.remove('ativo'));
+            if (btnEl) btnEl.classList.add('ativo');
+            renderizarListaFreelancers();
+        }
+
+        function alternarEscolhaTres(ativo) {
+            modoEscolhaTres = ativo;
+            selecionadosAteTres = [];
+            atualizarBotaoTres();
+            renderizarListaFreelancers();
+        }
+
+        function atualizarBotaoTres() {
+            const btn = document.getElementById('btn-enviar-ate-tres');
+            const span = document.getElementById('qtd-tres-musicos');
+            if (span) span.innerText = selecionadosAteTres.length;
+            if (btn) btn.style.display = (modoEscolhaTres && selecionadosAteTres.length > 0) ? 'block' : 'none';
+        }
+
+        function clicarFreelancer(id) {
+            const musico = obterFreelancersOrdenados().find(m => m.id === id);
+            if (!musico) return;
+
+            if (!modoEscolhaTres) {
+                convitesFreelanceAtuais.unshift({
+                    ...musico,
+                    conviteId: 'c_' + Date.now(),
+                    grupoId: null,
+                    status: 'Aguardando Resposta'
+                });
+                renderizarStatusFreelance();
+                alert(`Convite enviado para ${musico.nome} (${musico.instrumento} • ${musico.pontos} pts)!`);
+                return;
+            }
+
+            const pos = selecionadosAteTres.findIndex(m => m.id === id);
+            if (pos > -1) {
+                selecionadosAteTres.splice(pos, 1);
+            } else {
+                if (selecionadosAteTres.length >= 3) {
+                    return alert('Você pode escolher no máximo 3 músicos.');
+                }
+                selecionadosAteTres.push(musico);
+            }
+            atualizarBotaoTres();
+            renderizarListaFreelancers();
+        }
+
+        function enviarConviteAteTres() {
+            if (selecionadosAteTres.length === 0) return;
+            const grupoId = 'grp_' + Date.now();
+
+            selecionadosAteTres.forEach(m => {
+                convitesFreelanceAtuais.unshift({
+                    ...m,
+                    conviteId: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    grupoId,
+                    status: 'Aguardando Resposta'
+                });
+            });
+
+            const nomes = selecionadosAteTres.map(m => m.nome).join(', ');
+            selecionadosAteTres = [];
+            document.getElementById('chk-escolha-tres').checked = false;
+            modoEscolhaTres = false;
+            atualizarBotaoTres();
+            renderizarListaFreelancers();
+            renderizarStatusFreelance();
+            alert(`Convite enviado para: ${nomes}. Quem responder primeiro fecha e cancela os outros dois automaticamente!`);
+        }
+
+        function responderFreelancerPrimeiro(conviteId) {
+            const escolhido = convitesFreelanceAtuais.find(c => c.conviteId === conviteId);
+            if (!escolhido) return;
+
+            convitesFreelanceAtuais = convitesFreelanceAtuais.map(c => {
+                if (c.conviteId === conviteId) {
+                    return { ...c, status: 'Aceito (1º a Responder)' };
+                }
+                if (escolhido.grupoId && c.grupoId === escolhido.grupoId) {
+                    return { ...c, status: 'Cancelado Automaticamente' };
+                }
+                return c;
+            });
+
+            selecionadosAteTres = [];
+            atualizarBotaoTres();
+            renderizarListaFreelancers();
+            renderizarStatusFreelance();
+            alert(`${escolhido.nome} respondeu primeiro! Os outros músicos foram desmarcados e cancelados automaticamente.`);
+        }
+
+        function renderizarListaFreelancers() {
+            const el = document.getElementById('lista-freelancers-instrumento');
+            if (!el) return;
+
+            const ordenados = obterFreelancersOrdenados();
+            const filtrados = instrumentoSelecionadoFree === 'Todos'
+                ? ordenados
+                : ordenados.filter(m => m.instrumento === instrumentoSelecionadoFree);
+
+            if (filtrados.length === 0) {
+                el.innerHTML = '<p style="font-size:12px;color:#64748b;">Nenhum músico encontrado para esse instrumento.</p>';
+                return;
+            }
+
+            el.innerHTML = filtrados.map((m, idx) => {
+                const marcada = selecionadosAteTres.some(s => s.id === m.id);
+                const destaqueTopo = m.pontos > 0 && idx === 0;
+                return `
+                    <div class="card-musico-free ${marcada ? 'selecionado' : ''}" style="${destaqueTopo ? 'border-color:#16a34a;background:#f0fdf4;' : ''}">
+                        <div>
+                            <strong>${destaqueTopo ? '🏆 ' : ''}${m.nome}</strong> • <span style="color:#1e3c72;font-weight:bold;">${m.instrumento}</span>
+                            <span class="badge-tom" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;">⭐ ${m.pontos} pts</span><br>
+                            <small>📍 ${m.cidade} • 💰 ${m.cache} • 🎼 ${m.cifrasAdicionadas} cifra(s) na biblioteca</small>
+                        </div>
+                        <button type="button" class="btn-add-repertorio ${marcada ? 'no-repertorio' : ''}" onclick="clicarFreelancer('${m.id}')">
+                            ${modoEscolhaTres ? (marcada ? '✓ Escolhido' : 'Escolher') : 'Convidar'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderizarStatusFreelance() {
+            const el = document.getElementById('status-disputa-freelance');
+            if (!el) return;
+            if (convitesFreelanceAtuais.length === 0) {
+                el.innerHTML = '';
+                return;
+            }
+
+            el.innerHTML = '<strong style="font-size:13px;display:block;margin-bottom:6px;">📋 Convites Enviados:</strong>' + convitesFreelanceAtuais.map(c => {
+                const cancelado = c.status.includes('Cancelado');
+                const aceito = c.status.includes('Aceito');
+                const pendente = c.status.includes('Aguardando');
+                return `
+                    <div class="card-musico-free ${cancelado ? 'cancelado' : ''}">
+                        <div>
+                            <strong>${c.nome}</strong> (${c.instrumento})<br>
+                            <small>Status: <strong>${c.status}</strong> • ${c.cache}</small>
+                        </div>
+                        ${pendente ? `<button type="button" class="btn-simular-aceite" onclick="responderFreelancerPrimeiro('${c.conviteId}')">✓ Aceitar (1º)</button>` : (aceito ? '<span class="status-tag status-fechado">Confirmado</span>' : '<span class="status-tag status-cancelado-auto">Cancelado</span>')}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* Biblioteca de Cifras & Repertório (Compartilhada entre Banda e Músico) */
+        const bibliotecaPadrao = [
+            { id: 'cif_1', titulo: 'Amor a Três - Fundo de Quintal', tom: 'D', cifra: '[D] [A7] [Bm] [G]\nFoi um amor a três...' },
+            { id: 'cif_2', titulo: 'Instinto Gamadinho - Exaltasamba', tom: 'A', cifra: '[A] [F#m] [Bm] [E7]\nEu não sei mais o que fazer...' },
+            { id: 'cif_3', titulo: 'Reinventar - Belo', tom: 'G', cifra: '[G] [D/F#] [Em] [C]\nÉ que eu não sei viver sem você...' }
+        ];
+
+        function toggleBibliotecaCifras(painel) {
+            const box = document.getElementById(`biblioteca-box-${painel}`);
+            if (!box) return;
+            box.classList.toggle('aberta');
+            if (box.classList.contains('aberta')) {
+                renderizarCifras('banda');
+                renderizarCifras('musico');
+            }
+        }
+
+        function obterBibliotecaGeral() {
+            const salvo = JSON.parse(localStorage.getItem('cacheDireto_biblioteca_cifras'));
+            if (!Array.isArray(salvo) || salvo.length === 0) {
+                localStorage.setItem('cacheDireto_biblioteca_cifras', JSON.stringify(bibliotecaPadrao));
+                return [...bibliotecaPadrao];
+            }
+            return salvo;
+        }
+
+function obterSufixoContaRepertorio() {
+  const raw = localStorage.getItem('cacheDireto_logado');
+  if (!raw) return 'convidado';
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed === 'string' && parsed.trim()) {
+      return encodeURIComponent(parsed.trim().toLowerCase());
+    }
+    if (parsed && typeof parsed === 'object') {
+      const id = parsed.id ?? parsed.uid ?? parsed.email ?? parsed.usuario ?? parsed.nome;
+      if (id !== undefined && id !== null && String(id).trim() !== '') {
+        return encodeURIComponent(String(id).trim().toLowerCase());
+      }
+    }
+  } catch (e) {
+    if (String(raw).trim()) {
+      return encodeURIComponent(String(raw).trim().toLowerCase());
+    }
+  }
+  return 'convidado';
+}
+
+function obterChaveRepertorio(painel) {
+  const base = painel === 'banda' ? 'cacheDireto_repertorio_banda' : 'cacheDireto_repertorio_musico';
+  return `${base}_${obterSufixoContaRepertorio()}`;
+}
+
+function obterRepertorio(painel) {
+  const chave = obterChaveRepertorio(painel);
+  const salvo = JSON.parse(localStorage.getItem(chave));
+  if (!Array.isArray(salvo)) {
+    const inicial = painel === 'banda' ? ['cif_1', 'cif_2'] : ['cif_1'];
+    localStorage.setItem(chave, JSON.stringify(inicial));
+    return inicial;
+  }
+  return salvo;
+}
+
+function salvarRepertorio(painel, ids) {
+  const chave = obterChaveRepertorio(painel);
+  localStorage.setItem(chave, JSON.stringify(ids));
+}
+        function adicionarNaBibliotecaGeral(painel) {
+            const tituloEl = document.getElementById(`nova-cifra-titulo-${painel}`);
+            const tomEl = document.getElementById(`nova-cifra-tom-${painel}`);
+            const letraEl = document.getElementById(`nova-cifra-letra-${painel}`);
+            const titulo = tituloEl.value.trim();
+            const tom = (tomEl.value.trim() || 'C').toUpperCase();
+            const cifra = letraEl.value.trim() || `[${tom}] ...`;
+
+            if (!titulo) return alert('⚠️ Digite o nome da música/artista.');
+
+            let autorNome = 'Banda';
+            let musicoId = null;
+
+            if (painel === 'musico') {
+                popularSeletorMusicoContribuidor();
+                const sel = document.getElementById('musico-contribuidor-select');
+                musicoId = sel ? sel.value : 'fl1';
+                const musicoObj = freelancersIniciais.find(m => m.id === musicoId) || freelancersIniciais[0];
+                autorNome = `${musicoObj.nome} (Músico)`;
+
+                const pontosMap = obterPontosMusicos();
+                pontosMap[musicoId] = Number(pontosMap[musicoId] || 0) + PONTOS_POR_CIFRA;
+                salvarPontosMusicos(pontosMap);
+            }
+
+            const bib = obterBibliotecaGeral();
+            bib.unshift({
+                id: 'cif_' + Date.now(),
+                titulo,
+                tom,
+                cifra,
+                autor: autorNome
+            });
+            localStorage.setItem('cacheDireto_biblioteca_cifras', JSON.stringify(bib));
+
+            tituloEl.value = '';
+            tomEl.value = '';
+            letraEl.value = '';
+
+            renderizarCifras('banda');
+            renderizarCifras('musico');
+            renderizarListaFreelancers();
+
+            if (painel === 'musico') {
+                const pontosAtualizados = obterPontosMusicos()[musicoId] || 0;
+                alert(`✅ Cifra adicionada na biblioteca compartilhada! ${autorNome} ganhou +${PONTOS_POR_CIFRA} pts (Total: ${pontosAtualizados} pts) e subiu na fila de convites.`);
+            } else {
+                alert('✅ Cifra adicionada na biblioteca compartilhada! Já disponível para músicos e banda.');
+            }
+        }
+
+        function adicionarCifraAoRepertorio(painel, cifraId) {
+            const rep = obterRepertorio(painel);
+            if (!rep.includes(cifraId)) {
+                rep.push(cifraId);
+                salvarRepertorio(painel, rep);
+                renderizarCifras(painel);
+            }
+        }
+
+        function abrirCifraNaRegencia(painel, cifraId) {
+            const item = obterBibliotecaGeral().find(c => c.id === cifraId);
+            if (!item) return;
+            const prefixo = painel === 'banda' ? 'b' : 'm';
+            const box = document.querySelector(`#sub-${prefixo}-regencia .cifra-box`);
+            if (box) box.innerText = `${item.titulo} (Tom: ${item.tom})\n\n${item.cifra}`;
+            mudarAba(painel, 'regencia');
+        }
+
+        function renderizarCifras(painel) {
+            popularSeletorMusicoContribuidor();
+            const bib = obterBibliotecaGeral();
+            const repIds = obterRepertorio(painel);
+            const termo = (document.getElementById(`busca-biblioteca-${painel}`)?.value || '').trim().toLowerCase();
+
+            if (painel === 'musico') {
+                const sel = document.getElementById('musico-contribuidor-select');
+                const mId = sel ? sel.value : 'fl1';
+                const pts = Number(obterPontosMusicos()[mId] || 0);
+                const placarEl = document.getElementById('placar-pontos-musico');
+                if (placarEl) {
+                    placarEl.innerText = `⭐ Pontuação atual deste músico: ${pts} pts (cada cifra = +${PONTOS_POR_CIFRA} pts • mais pontos = prioridade nos convites das bandas)`;
+                }
+            }
+const prefixoRegencia = painel === 'banda' ? 'b' : 'm';
+      const boxRegencia = document.querySelector(`#sub-${prefixoRegencia}-regencia .cifra-box`);
+      if (boxRegencia) {
+        const itensRegencia = repIds
+          .map((id) => bib.find((c) => c.id === id))
+          .filter(Boolean);
+
+        boxRegencia.innerHTML = itensRegencia.length
+          ? itensRegencia
+              .map(
+                (item, idx) => `
+                <div style="margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.15);">
+                  <div style="font-weight: bold; margin-bottom: 4px;">${idx + 1}. ${item.titulo} (Tom: ${item.tom})</div>
+                  <pre style="margin: 0; white-space: pre-wrap; font-family: inherit;">${item.cifra}</pre>
+                </div>`
+              )
+              .join('')
+          : 'Nenhuma cifra no repertório.';
+      }
+let indiceArrastadoRep = null;
+let painelArrastadoRep = null;
+
+function limparIndicadoresArrasteRep() {
+    document.querySelectorAll('#lista-repertorio-banda .item-box, #lista-repertorio-musico .item-box').forEach(el => {
+        el.style.opacity = '1';
+        el.style.borderTop = '';
+        el.style.borderBottom = '';
+    });
+}
+
+function iniciarArrasteRepertorio(event, painel, index) {
+    indiceArrastadoRep = Number(index);
+    painelArrastadoRep = painel;
+    if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', String(index));
+    }
+    const card = event.currentTarget || (event.target && event.target.closest('.item-box'));
+    if (card) card.style.opacity = '0.45';
+}
+
+function finalizarArrasteRepertorio() {
+    limparIndicadoresArrasteRep();
+    indiceArrastadoRep = null;
+    painelArrastadoRep = null;
+}
+
+function permitirSoltarRepertorio(event) {
+    event.preventDefault();
+    if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = 'move';
+    }
+    const card = event.target && event.target.closest('.item-box');
+    if (card) {
+        document.querySelectorAll(`#lista-repertorio-${painelArrastadoRep || 'banda'} .item-box`).forEach(el => {
+            el.style.borderTop = '';
+        });
+        card.style.borderTop = '3px solid #2563eb';
+    }
+}
+
+function soltarItemRepertorio(event, painel, indiceDestino) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const destino = Number(indiceDestino);
+    const origem = indiceArrastadoRep !== null
+        ? Number(indiceArrastadoRep)
+        : Number(event.dataTransfer ? event.dataTransfer.getData('text/plain') : -1);
+
+    if (typeof limparIndicadoresArrasteRep === 'function') {
+        limparIndicadoresArrasteRep();
+    }
+
+    const painelOrigem = painelArrastadoRep;
+    indiceArrastadoRep = null;
+    painelArrastadoRep = null;
+
+    if (painelOrigem && painelOrigem !== painel) return;
+    if (Number.isNaN(origem) || Number.isNaN(destino) || origem < 0 || destino < 0 || origem === destino) return;
+
+    const repAtual = obterRepertorio(painel).slice();
+    if (origem >= repAtual.length || destino >= repAtual.length) return;
+
+    const [itemMovido] = repAtual.splice(origem, 1);
+    repAtual.splice(destino, 0, itemMovido);
+    salvarRepertorio(painel, repAtual);
+    renderizarCifras(painel);
+}
+const repEl = document.getElementById(`lista-repertorio-${painel}`);
+if (repEl) {
+    const itens = repIds.map(id => bib.find(c => c.id === id)).filter(Boolean);
+    repEl.innerHTML = itens.length
+        ? itens.map((c, index) => `<div class="item-box" data-index="${index}" draggable="true" ondragstart="iniciarArrasteRepertorio(event,'${painel}',${index})" ondragend="finalizarArrasteRepertorio(event)" ondragover="permitirSoltarRepertorio(event)" ondrop="soltarItemRepertorio(event,'${painel}',${index})" style="cursor:grab;"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="color:#64748b;font-weight:bold;user-select:none;" title="Arraste para reordenar">☰</span><span style="background:#111e38;color:#ffffff;font-weight:bold;font-size:12px;padding:2px 8px;border-radius:12px;min-width:24px;text-align:center;">${index + 1}</span><strong>${c.titulo}</strong><span class="badge-tom">Tom: ${c.tom}</span></div><div style="display:flex;gap:6px;align-items:center;"><button type="button" class="btn-ver-cifra" onclick="abrirCifraNaRegencia('${painel}','${c.id}')">↻ Regência</button><button type="button" onclick="removerMusicaDoRepertorio('${painel}','${c.id}')" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;padding:6px 10px;border-radius:6px;font-weight:600;cursor:pointer;">Remover</button></div></div>`).join('')
+        : '<p style="color:#64748b;font-size:14px;font-style:italic;">Nenhuma música no repertório ainda.</p>';
+}
+let indiceArrasteRepertorio = null;
+let painelArrasteRepertorio = null;
+
+window.limparIndicadoresArrasteRepertorio = function () {
+  document.querySelectorAll('[id^="lista-repertorio-"] .item-box').forEach((el) => {
+    el.style.borderTop = '';
+    el.style.borderBottom = '';
+    el.style.opacity = '';
+  });
+};
+
+window.iniciarArrasteRepertorio = function (event, painel, indice) {
+  painelArrasteRepertorio = painel;
+  indiceArrasteRepertorio = Number(indice);
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', String(indice));
+  }
+  if (event.currentTarget) {
+    event.currentTarget.style.opacity = '0.6';
+  }
+};
+
+window.permitirSoltarRepertorio = function (event) {
+  event.preventDefault();
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = 'move';
+  }
+  if (event.currentTarget) {
+    event.currentTarget.style.borderTop = '2px solid #111e38';
+  }
+};
+
+window.sairArrasteRepertorio = function (event) {
+  if (event.currentTarget) {
+    event.currentTarget.style.borderTop = '';
+  }
+};
+
+window.finalizarArrasteRepertorio = function () {
+  window.limparIndicadoresArrasteRepertorio();
+  indiceArrasteRepertorio = null;
+  painelArrasteRepertorio = null;
+};
+
+window.soltarItemRepertorio = function (event, painel, indiceDestino) {
+  event.preventDefault();
+  if (event.currentTarget) {
+    event.currentTarget.style.borderTop = '';
+  }
+  const destino = Number(indiceDestino);
+  if (
+    painelArrasteRepertorio !== painel ||
+    indiceArrasteRepertorio === null ||
+    Number.isNaN(indiceArrasteRepertorio) ||
+    Number.isNaN(destino) ||
+    indiceArrasteRepertorio === destino
+  ) {
+    window.finalizarArrasteRepertorio();
+    return;
+  }
+
+  const repAtual = obterRepertorio(painel);
+  const [itemMovido] = repAtual.splice(indiceArrasteRepertorio, 1);
+  if (itemMovido !== undefined) {
+    repAtual.splice(destino, 0, itemMovido);
+    salvarRepertorio(painel, repAtual);
+    renderizarCifras(painel);
+    if (typeof renderizarCifras === 'function') {
+      renderizarCifras(painel);
+    }
+  }
+  window.finalizarArrasteRepertorio();
+};
+function soltarItemRepertorio(event, painel, indiceDestino) {
+    event.preventDefault();
+    event.currentTarget.style.borderTop = '';
+    if (painelArrastadoRep !== painel || indiceArrastadoRep === null || indiceArrastadoRep === indiceDestino) {
+        return;
+    }
+    const repAtual = obterRepertorio(painel);
+    const [itemMovido] = repAtual.splice(indiceArrastadoRep, 1);
+    repAtual.splice(indiceDestino, 0, itemMovido);
+    salvarRepertorio(painel, repAtual);
+    indiceArrastadoRep = null;
+    painelArrastadoRep = null;
+    renderizarCifras(painel);
+}
+
+const repListaEl = document.getElementById(`lista-repertorio-${painel}`);
+if (repListaEl) {
+    const itens = repIds.map(id => bib.find(c => c.id === id)).filter(Boolean);
+    repListaEl.innerHTML = itens.length
+        ? itens.map((c, index) => `<div class="item-box" draggable="true" ondragstart="iniciarArrasteRepertorio(event,'${painel}',${index})" ondragend="finalizarArrasteRepertorio(event)" ondragover="permitirSoltarRepertorio(event)" ondragleave="sairArrasteRepertorio(event)" ondrop="soltarItemRepertorio(event,'${painel}',${index})" style="cursor:grab;"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="color:#64748b;font-weight:bold;user-select:none;" title="Arraste para reordenar">☰</span><span style="background:#111e38;color:#ffffff;font-weight:bold;font-size:12px;padding:2px 8px;border-radius:12px;min-width:24px;text-align:center;">${index + 1}</span><strong>${c.titulo}</strong><span class="badge-tom">Tom: ${c.tom}</span></div><div style="display:flex;gap:6px;align-items:center;"><button type="button" class="btn-ver-cifra" onclick="abrirCifraNaRegencia('${painel}','${c.id}')">↻ Regência</button><button type="button" onclick="removerMusicaDoRepertorio('${painel}','${c.id}')" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;padding:6px 10px;border-radius:6px;font-weight:600;cursor:pointer;">Remover</button></div></div>`).join('')
+        : '<p style="color:#64748b;font-size:14px;font-style:italic;">Nenhuma música no repertório ainda.</p>';
+}
+            const bibEl = document.getElementById(`lista-biblioteca-${painel}`);
+            if (bibEl) {
+                const filtradas = bib.filter(c => !termo || c.titulo.toLowerCase().includes(termo) || c.tom.toLowerCase().includes(termo));
+                bibEl.innerHTML = filtradas.map(c => {
+                    const noRep = repIds.includes(c.id);
+                    const autorTag = c.autor ? `<small style="display:block;color:#64748b;margin-top:2px;">Por: ${c.autor}</small>` : '';
+                    return `<div class="item-box"><div><strong>${c.titulo}</strong><span class="badge-tom">Tom: ${c.tom}</span>${autorTag}</div><button type="button" class="btn-add-repertorio ${noRep ? 'no-repertorio' : ''}" onclick="adicionarCifraAoRepertorio('${painel}','${c.id}')">${noRep ? '✓ No Repertório' : 'Adicionar no Repertório'}</button></div>`;
+                }).join('');
+            }
+        }
+
+        /* Área do Fã: Busca e Seleção da Banda, Pedido com Dedicatória, Regência e Gorjeta após 10 min */
+        const bandasAoVivoEvento = [
+            { id: 'b1', nome: 'Grupo Quinto Ato', local: 'Palco Principal • Samba & Pagode' },
+            { id: 'b2', nome: 'Grupo Sem Compromisso', local: 'Lounge • Pagode 90' },
+            { id: 'b3', nome: 'Banda Revelação Hits', local: 'Área Externa • Axé' }
+        ];
+
+        let bandaSelecionadaFa = bandasAoVivoEvento[0].nome;
+        let valorGorjetaSelecionado = 10;
+        let timerGorjetaFa = null;
+
+        function obterPedidosRegencia() {
+            return JSON.parse(localStorage.getItem('cacheDireto_pedidos_regencia')) || [];
+        }
+
+        function salvarPedidosRegencia(lista) {
+            localStorage.setItem('cacheDireto_pedidos_regencia', JSON.stringify(lista));
+        }
+
+        function renderizarBandasAoVivo() {
+            const container = document.getElementById('lista-bandas-ao-vivo');
+            if (!container) return;
+            const termo = (document.getElementById('busca-banda')?.value || '').trim().toLowerCase();
+            const filtradas = bandasAoVivoEvento.filter(b =>
+                !termo || b.nome.toLowerCase().includes(termo) || b.local.toLowerCase().includes(termo)
+            );
+
+            if (filtradas.length === 0) {
+                container.innerHTML = '<p style="font-size:12px;color:#64748b;">Nenhuma banda ao vivo encontrada com esse nome.</p>';
+                return;
+            }
+
+            container.innerHTML = filtradas.map(b => {
+                const selecionada = bandaSelecionadaFa === b.nome;
+                return `
+                    <div class="card-banda-ao-vivo ${selecionada ? 'selecionada' : ''}" onclick="selecionarBandaAoVivo('${b.nome}')">
+                        <div>
+                            <strong>${b.nome}</strong> <span class="badge-ao-vivo">🔴 AO VIVO</span><br>
+                            <small>${b.local}</small>
+                        </div>
+                        <button type="button" class="btn-add-repertorio ${selecionada ? 'no-repertorio' : ''}">
+                            ${selecionada ? '✓ Selecionada' : 'Selecionar'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selecionarBandaAoVivo(nomeBanda) {
+            bandaSelecionadaFa = nomeBanda;
+            document.getElementById('nome-banda-selecionada-fa').innerText = nomeBanda;
+            document.getElementById('gorjeta-nome-banda').innerText = nomeBanda;
+            document.getElementById('res-banda').style.display = 'block';
+            renderizarBandasAoVivo();
+        }
+
+        function buscarBanda() {
+            const txt = document.getElementById('busca-banda').value.trim();
+            renderizarBandasAoVivo();
+            if (txt.length >= 1) {
+                const match = bandasAoVivoEvento.find(b => b.nome.toLowerCase().includes(txt.toLowerCase()));
+                if (match) selecionarBandaAoVivo(match.nome);
+                else document.getElementById('res-banda').style.display = 'block';
+            }
+        }
+
+        function renderizarPedidosNaRegencia() {
+            const lista = obterPedidosRegencia();
+            const html = lista.length === 0
+                ? '<p style="font-size:12px;color:#64748b;">Nenhum pedido de música enviado pelo público ainda.</p>'
+                : lista.map(p => `
+                    <div class="card-pedido-fa">
+                        <div><strong>🎵 Música:</strong> ${p.musica} <span class="badge-tom">Banda: ${p.banda}</span></div>
+                        <div style="margin-top:3px;"><strong>🙋 Quem pediu:</strong> ${p.nomeFa}</div>
+                        <div style="margin-top:3px; color:#92400e;"><strong>💌 Dedicatória:</strong> ${p.dedicatoria || 'Sem dedicatória'}</div>
+                        <small style="color:#64748b; display:block; margin-top:4px;">🕒 ${p.hora}</small>
+                    </div>
+                `).join('');
+
+            const elBanda = document.getElementById('pedidos-regencia-banda');
+            const elMusico = document.getElementById('pedidos-regencia-musico');
+            if (elBanda) elBanda.innerHTML = html;
+            if (elMusico) elMusico.innerHTML = html;
+        }
+
+        function enviarPedidoParaRegente() {
+            const nomeFa = (document.getElementById('fa-nome-pedido').value || '').trim() || 'Fã no Evento';
+            const musica = (document.getElementById('fa-musica-pedido').value || '').trim();
+            const dedicatoria = (document.getElementById('fa-dedicatoria-pedido').value || '').trim();
+
+            if (!musica) {
+                return alert('⚠️ Digite o nome da música para enviar ao regente.');
+            }
+
+            const pedidos = obterPedidosRegencia();
+            pedidos.unshift({
+                id: 'ped_' + Date.now(),
+                banda: bandaSelecionadaFa,
+                nomeFa,
+                musica,
+                dedicatoria,
+                hora: horaAtualFormatada()
+            });
+            salvarPedidosRegencia(pedidos);
+            renderizarPedidosNaRegencia();
+
+            document.getElementById('fa-musica-pedido').value = '';
+            document.getElementById('fa-dedicatoria-pedido').value = '';
+            document.getElementById('gorjeta-nome-banda').innerText = bandaSelecionadaFa;
+            document.getElementById('aviso-timer-gorjeta').style.display = 'block';
+
+            if (timerGorjetaFa) clearTimeout(timerGorjetaFa);
+            timerGorjetaFa = setTimeout(() => {
+                exibirPerguntaGorjeta();
+            }, 10 * 60 * 1000);
+
+            alert(`🎵 Pedido enviado para ${bandaSelecionadaFa}! Já aparece na tela de Regência com seu nome e dedicatória.`);
+        }
+
+        function exibirPerguntaGorjeta() {
+            document.getElementById('gorjeta-nome-banda').innerText = bandaSelecionadaFa;
+            document.getElementById('box-gorjeta-fa').classList.add('visivel');
+        }
+
+        function selecionarValorGorjeta(valor, btnEl) {
+            valorGorjetaSelecionado = valor;
+            document.querySelectorAll('#chips-gorjeta .chip-gorjeta').forEach(b => b.classList.remove('ativa'));
+            if (btnEl) btnEl.classList.add('ativa');
+            document.getElementById('label-valor-gorjeta').innerText = 'R$ ' + valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+        }
+
+        function confirmarGorjetaBandada() {
+            alert(`💸 Gorjeta de R$ ${valorGorjetaSelecionado.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} enviada para ${bandaSelecionadaFa}! Obrigado por apoiar a música ao vivo.`);
+            document.getElementById('box-gorjeta-fa').classList.remove('visivel');
+        }
+
+        function dispensarGorjeta() {
+            document.getElementById('box-gorjeta-fa').classList.remove('visivel');
+        }
+
+        /* Contratante */
+        const bandasCatalogo = [
+            { id: 'card-banda-1', nome: 'Grupo Quinto Ato', cidade: 'Guarulhos - SP', genero: 'Samba & Pagode', status: 'Disponível', valor: 1500, foto: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=200&q=80' },
+            { id: 'card-banda-2', nome: 'Grupo Sem Compromisso', cidade: 'São Paulo - SP', genero: 'Pagode 90', status: 'Disponível', valor: 2800, foto: 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=200&q=80' },
+            { id: 'card-banda-3', nome: 'Banda Revelação Hits', cidade: 'Guarulhos - SP', genero: 'Axé', status: 'Disponível', valor: 2000, foto: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=200&q=80' }
+        ];
+
+        const somCatalogo = [
+            { id: 'card-som-1', nome: 'Line Array & PA Pro Som', cidade: 'Guarulhos - SP', tipoSom: 'Locador de Som', descricao: '2 Caixas Ativas 15", 2 Subwoofers 18", Mesa Digital 16ch', valor: 450, foto: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=200&q=80' },
+            { id: 'card-som-2', nome: 'DJ Marcos Mix', cidade: 'São Paulo - SP', tipoSom: 'DJ', descricao: 'Controladora profissional, iluminação de pista e repertório aberto', valor: 750, foto: 'https://images.unsplash.com/photo-1571266028243-d220c9c2d2d2?auto=format&fit=crop&w=200&q=80' },
+            { id: 'card-som-3', nome: 'Combo Som + DJ Batidão', cidade: 'Guarulhos - SP', tipoSom: 'Locador de Som + DJ', descricao: 'Sistema PA completo + DJ residente + microfones sem fio', valor: 1100, foto: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=200&q=80' }
+        ];
+
+        let perfilChatAtual = 'Geral';
+        let conversasSAC = {};
+        let mediaRecorderSAC = null;
+        let chunksAudioSAC = [];
+        let gravandoAudioSAC = false;
+
+        const nomesFuncoes = { banda: 'Banda / Grupo', musico: 'Músico / Freelancer', som: 'Locador de Som' };
+
+        function horaAtualFormatada() {
+            const agora = new Date();
+            return agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function abrirBatePapoSAC(nomePerfil) {
+            perfilChatAtual = nomePerfil || 'Usuário';
+            document.getElementById('chat-titulo-perfil').innerText = `🎧 Bate-Papo SAC • ${perfilChatAtual}`;
+            document.getElementById('chat-subtitulo-perfil').innerText = 'Envie áudio, foto, vídeo ou escreva uma mensagem';
+            if (!conversasSAC[perfilChatAtual]) {
+                conversasSAC[perfilChatAtual] = [{
+                    remetente: 'suporte', tipo: 'texto',
+                    conteudo: `Olá, ${perfilChatAtual}! Como podemos ajudar você hoje? Pode escrever ou enviar áudio, foto e vídeo.`,
+                    hora: horaAtualFormatada()
+                }];
+            }
+            renderizarMensagensChat();
+            document.getElementById('modal-chat-sac').style.display = 'flex';
+            document.getElementById('input-chat-texto').focus();
+        }
+
+        function fecharBatePapoSAC() {
+            if (gravandoAudioSAC && mediaRecorderSAC) {
+                mediaRecorderSAC.stop();
+                gravandoAudioSAC = false;
+                const btn = document.getElementById('btn-gravar-audio');
+                btn.classList.remove('gravando');
+                btn.innerText = '🎙️ Gravar Áudio';
+            }
+            document.getElementById('modal-chat-sac').style.display = 'none';
+        }
+
+        function adicionarMensagemChat(remetente, tipo, conteudo, nomeArquivo = '') {
+            if (!conversasSAC[perfilChatAtual]) conversasSAC[perfilChatAtual] = [];
+            conversasSAC[perfilChatAtual].push({ remetente, tipo, conteudo, nomeArquivo, hora: horaAtualFormatada() });
+            renderizarMensagensChat();
+        }
+
+        function renderizarMensagensChat() {
+            const container = document.getElementById('chat-mensagens');
+            const lista = conversasSAC[perfilChatAtual] || [];
+            container.innerHTML = lista.map(msg => {
+                const classeBolha = msg.remetente === 'usuario' ? 'msg-bolha msg-usuario' : 'msg-bolha msg-suporte';
+                let corpoHtml = '';
+                if (msg.tipo === 'texto') corpoHtml = `<div>${msg.conteudo}</div>`;
+                else if (msg.tipo === 'foto') corpoHtml = `<div>📷 Foto enviada${msg.nomeArquivo ? ': ' + msg.nomeArquivo : ''}</div><img src="${msg.conteudo}" alt="Foto enviada" class="msg-foto">`;
+                else if (msg.tipo === 'video') corpoHtml = `<div>🎥 Vídeo enviado${msg.nomeArquivo ? ': ' + msg.nomeArquivo : ''}</div><video src="${msg.conteudo}" controls class="msg-video"></video>`;
+                else if (msg.tipo === 'audio') corpoHtml = `<div>🎙️ Áudio enviado${msg.nomeArquivo ? ': ' + msg.nomeArquivo : ''}</div><audio src="${msg.conteudo}" controls class="msg-audio"></audio>`;
+                return `<div class="${classeBolha}">${corpoHtml}<span class="msg-hora">${msg.hora}</span></div>`;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function enviarTextoChat(e) {
+            e.preventDefault();
+            const input = document.getElementById('input-chat-texto');
+            const texto = input.value.trim();
+            if (!texto) return;
+            adicionarMensagemChat('usuario', 'texto', texto);
+            input.value = '';
+        }
+
+        function enviarArquivoChat(inputEl, tipo) {
+            const arquivo = inputEl.files && inputEl.files[0];
+            if (!arquivo) return;
+            const urlTemporaria = URL.createObjectURL(arquivo);
+            adicionarMensagemChat('usuario', tipo, urlTemporaria, arquivo.name);
+            inputEl.value = '';
+        }
+
+        async function alternarGravacaoAudio() {
+            const btn = document.getElementById('btn-gravar-audio');
+            if (!gravandoAudioSAC) {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    alert('Seu navegador não suporta gravação de áudio direta. Use o botão "🎵 Áudio" para enviar um arquivo.');
+                    return;
+                }
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    chunksAudioSAC = [];
+                    mediaRecorderSAC = new MediaRecorder(stream);
+                    mediaRecorderSAC.ondataavailable = evento => { if (evento.data && evento.data.size > 0) chunksAudioSAC.push(evento.data); };
+                    mediaRecorderSAC.onstop = () => {
+                        const blobAudio = new Blob(chunksAudioSAC, { type: 'audio/webm' });
+                        const urlAudio = URL.createObjectURL(blobAudio);
+                        adicionarMensagemChat('usuario', 'audio', urlAudio, 'gravacao-voz.webm');
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+                    mediaRecorderSAC.start();
+                    gravandoAudioSAC = true;
+                    btn.classList.add('gravando');
+                    btn.innerText = '⏹️ Parar Áudio';
+                } catch (err) {
+                    alert('Permissão de microfone negada ou indisponível.');
+                }
+            } else {
+                mediaRecorderSAC.stop();
+                gravandoAudioSAC = false;
+                btn.classList.remove('gravando');
+                btn.innerText = '🎙️ Gravar Áudio';
+            }
+        }
+
+        function irParaSecao(id, larguraMax = '780px') {
+            document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
+            const el = document.getElementById(id);
+            if (el) el.classList.add('ativa');
+            const main = document.getElementById('main-container');
+            if (main) main.style.maxWidth = larguraMax;
+            const barra = document.getElementById('barra-funcoes-ativas');
+            const ehJanelaPrestador = ['secao-banda', 'secao-musico', 'secao-som'].includes(id);
+            if (ehJanelaPrestador && funcoesPrestadorAtivas.length > 0) barra.classList.add('visivel');
+            else barra.classList.remove('visivel');
+        }
+
+        function alternarTelaLogin(tipo) {
+            const formLogin = document.getElementById('form-login');
+            const formCadastro = document.getElementById('form-cadastro');
+            const abaLogin = document.getElementById('aba-login');
+            const abaCadastro = document.getElementById('aba-cadastro');
+            if (tipo === 'login') {
+                formLogin.style.display = 'block'; formCadastro.style.display = 'none';
+                abaLogin.classList.add('ativa'); abaCadastro.classList.remove('ativa');
+            } else {
+                formLogin.style.display = 'none'; formCadastro.style.display = 'block';
+                abaLogin.classList.remove('ativa'); abaCadastro.classList.add('ativa');
+            }
+        }
+
+        function tratarMudancaCategoria() {
+            const cat = document.getElementById('cad-categoria').value;
+            document.getElementById('bloco-prestador').style.display = (cat === 'prestador') ? 'block' : 'none';
+            atualizarResumoFuncoes();
+        }
+
+        function obterFuncoesMarcadas() {
+            return Array.from(document.querySelectorAll('.chk-funcao-prestador:checked')).map(cb => cb.value);
+        }
+
+        function atualizarResumoFuncoes() {
+            const marcadas = obterFuncoesMarcadas();
+            const resumoEl = document.getElementById('resumo-funcoes-cad');
+            resumoEl.innerText = marcadas.length === 0
+                ? 'Nenhuma janela marcada ainda.'
+                : 'Janelas selecionadas: ' + marcadas.map(f => nomesFuncoes[f]).join(' + ');
+        }
+
+        function configurarJanelasPrestador(usuario) {
+            let funcoes = (Array.isArray(usuario.funcoes) && usuario.funcoes.length > 0)
+                ? usuario.funcoes
+                : (usuario.funcao ? [usuario.funcao] : ['banda']);
+            funcoesPrestadorAtivas = funcoes;
+            document.querySelectorAll('.btn-seletor-funcao').forEach(btn => {
+                const f = btn.getAttribute('data-funcao');
+                btn.style.display = funcoes.includes(f) ? 'inline-block' : 'none';
+            });
+            alternarJanelaPrestador(funcoes[0]);
+        }
+
+        function alternarJanelaPrestador(funcao) {
+            if (!funcoesPrestadorAtivas.includes(funcao)) return;
+            document.querySelectorAll('.btn-seletor-funcao').forEach(btn => {
+                btn.classList.toggle('ativa', btn.getAttribute('data-funcao') === funcao);
+            });
+            irParaSecao('secao-' + funcao);
+            if (funcao === 'banda' || funcao === 'musico') {
+                renderizarCifras(funcao);
+                renderizarPedidosNaRegencia();
+            }
+        }
+
+        function redirecionarUsuario(usuario) {
+            if (usuario.categoria === 'contratante') {
+                funcoesPrestadorAtivas = [];
+                irParaSecao('secao-contratante');
+                renderizarBandasContratante(); renderizarSomContratante(); carregarHistorico();
+            } else if (usuario.categoria === 'prestador') {
+                configurarJanelasPrestador(usuario);
+            } else if (usuario.categoria === 'fa') {
+                funcoesPrestadorAtivas = [];
+                irParaSecao('secao-fa');
+                renderizarBandasAoVivo();
+            }
+        }
+
+        function realizarLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const senha = document.getElementById('login-senha').value;
+            let usuarios = JSON.parse(localStorage.getItem('cacheDireto_usuarios')) || {};
+            const usuario = usuarios[email];
+            if (!usuario || usuario.senha !== senha) return alert("❌ E-mail ou senha inválidos!");
+            localStorage.setItem('cacheDireto_logado', JSON.stringify(usuario));
+            redirecionarUsuario(usuario);
+        }
+
+        function realizarCadastro(e) {
+            e.preventDefault();
+            const email = document.getElementById('cad-email').value.trim().toLowerCase();
+            const senha = document.getElementById('cad-senha').value;
+            const nome = document.getElementById('cad-nome').value.trim();
+            const categoria = document.getElementById('cad-categoria').value;
+            let funcoes = [];
+            let funcaoPrincipal = '';
+            if (categoria === 'prestador') {
+                funcoes = obterFuncoesMarcadas();
+                if (funcoes.length === 0) return alert("⚠️ Marque pelo menos uma opção (Banda, Músico ou Locador de Som) para cadastrar!");
+                funcaoPrincipal = funcoes[0];
+            }
+            let usuarios = JSON.parse(localStorage.getItem('cacheDireto_usuarios')) || {};
+            if (usuarios[email]) return alert("🚫 E-mail já cadastrado!");
+            usuarios[email] = { nome, senha, categoria, funcao: funcaoPrincipal, funcoes };
+            localStorage.setItem('cacheDireto_usuarios', JSON.stringify(usuarios));
+            localStorage.setItem('cacheDireto_logado', JSON.stringify(usuarios[email]));
+            redirecionarUsuario(usuarios[email]);
+        }
+
+        function loginGoogle() {
+            const emailAtual = document.getElementById('login-email').value.trim();
+            document.getElementById('google-email-input').value = emailAtual || '';
+            document.getElementById('modal-google').style.display = 'flex';
+            document.getElementById('google-email-input').focus();
+        }
+
+        function fecharModalGoogle() { document.getElementById('modal-google').style.display = 'none'; }
+
+        function confirmarLoginGoogle() {
+            const emailGoogle = document.getElementById('google-email-input').value.trim().toLowerCase();
+            const categoriaGoogle = document.getElementById('google-categoria-input').value;
+            if (!emailGoogle || !emailGoogle.includes('@')) return alert("⚠️ Digite um e-mail Google válido.");
+            let usuarios = JSON.parse(localStorage.getItem('cacheDireto_usuarios')) || {};
+            if (!usuarios[emailGoogle]) {
+                usuarios[emailGoogle] = {
+                    nome: emailGoogle.split('@')[0], senha: "google_auth", categoria: categoriaGoogle,
+                    funcao: categoriaGoogle === 'prestador' ? 'banda' : '',
+                    funcoes: categoriaGoogle === 'prestador' ? ['banda', 'musico', 'som'] : []
+                };
+            } else {
+                usuarios[emailGoogle].categoria = categoriaGoogle;
+                if (categoriaGoogle === 'prestador' && (!usuarios[emailGoogle].funcoes || usuarios[emailGoogle].funcoes.length === 0)) {
+                    usuarios[emailGoogle].funcao = 'banda'; usuarios[emailGoogle].funcoes = ['banda', 'musico', 'som'];
+                }
+            }
+            localStorage.setItem('cacheDireto_usuarios', JSON.stringify(usuarios));
+            localStorage.setItem('cacheDireto_logado', JSON.stringify(usuarios[emailGoogle]));
+            fecharModalGoogle();
+            redirecionarUsuario(usuarios[emailGoogle]);
+        }
+
+        function esqueciSenha() {
+            const emailInput = document.getElementById('login-email').value.trim() || prompt("Digite seu e-mail cadastrado:");
+            if (!emailInput) return;
+            let usuarios = JSON.parse(localStorage.getItem('cacheDireto_usuarios')) || {};
+            const email = emailInput.trim().toLowerCase();
+            if (!usuarios[email]) return alert("❌ E-mail não encontrado.");
+            usuarios[email].senha = "NovaSen@123";
+            localStorage.setItem('cacheDireto_usuarios', JSON.stringify(usuarios));
+            alert("📧 Nova senha provisória gerada: NovaSen@123");
+        }
+
+        function sairDaConta() {
+            localStorage.removeItem('cacheDireto_logado');
+            funcoesPrestadorAtivas = [];
+            const formLogin = document.getElementById('form-login');
+            if (formLogin) formLogin.reset();
+            irParaSecao('secao-login', '480px');
+        }
+
+        function mudarAba(painel, aba) {
+            const prefixo = painel === 'banda' ? 'b' : 'm';
+            const navContainerId = painel === 'banda' ? 'nav-banda' : 'nav-musico';
+            const secaoId = painel === 'banda' ? 'secao-banda' : 'secao-musico';
+            document.querySelectorAll(`#${secaoId} .sub-painel`).forEach(p => p.classList.remove('ativo'));
+            document.querySelectorAll(`#${navContainerId} .btn-nav`).forEach(b => b.classList.remove('ativo'));
+            document.getElementById(`sub-${prefixo}-${aba}`).classList.add('ativo');
+            document.getElementById(`nav-${prefixo}-${aba}`).classList.add('ativo');
+            if (aba === 'repertorio') renderizarCifras(painel);
+            if (aba === 'regencia') renderizarPedidosNaRegencia();
+        }
+
+        function resetarSelecaoMultipla() {
+            modoSelecaoMultipla = false; itensSelecionados = [];
+            document.getElementById('btn-avancar-multiplo-banda').style.display = 'none';
+            document.getElementById('btn-avancar-multiplo-som').style.display = 'none';
+            document.getElementById('contador-selecionados-banda').innerText = '0';
+            document.getElementById('contador-selecionados-som').innerText = '0';
+        }
+
+        function selecionarModoServico(modo) {
+            modoServicoAtual = modo; resetarSelecaoMultipla();
+            const btnBanda = document.getElementById('btn-modo-banda');
+            const btnSom = document.getElementById('btn-modo-som');
+            const blocoBanda = document.getElementById('bloco-servico-banda');
+            const blocoSom = document.getElementById('bloco-servico-som');
+            if (modo === 'banda') {
+                btnBanda.classList.add('ativo-banda'); btnSom.classList.remove('ativo-som');
+                blocoBanda.style.display = 'block'; blocoSom.style.display = 'none';
+                renderizarBandasContratante();
+            } else {
+                btnSom.classList.add('ativo-som'); btnBanda.classList.remove('ativo-banda');
+                blocoSom.style.display = 'block'; blocoBanda.style.display = 'none';
+                renderizarSomContratante();
+            }
+        }
+
+        function filtrarPorGenero(genero, btnEl) {
+            generoFiltroAtual = genero;
+            document.querySelectorAll('#filtros-genero .chip-filtro').forEach(c => c.classList.remove('ativo'));
+            if (btnEl) btnEl.classList.add('ativo');
+            renderizarBandasContratante();
+        }
+
+        function renderizarBandasContratante() {
+            const container = document.getElementById('lista-bandas-filtradas');
+            if (!container) return;
+            const lista = generoFiltroAtual === 'Todos' ? bandasCatalogo : bandasCatalogo.filter(b => b.genero === generoFiltroAtual);
+            container.innerHTML = lista.map(b => {
+                const selecionada = itensSelecionados.some(g => g.nome === b.nome) ? 'selecionado-multiplo' : '';
+                return `
+                    <div class="card-item-sistema ${selecionada}" id="${b.id}" onclick="clicarCardItem('${b.nome}', ${b.valor}, '${b.id}', 'banda')">
+                        <img src="${b.foto}" alt="${b.nome}" class="foto-perfil-card">
+                        <div class="info-card" style="flex: 1; text-align: left;">
+                            <h4>${b.nome}</h4>
+                            <p>📍 ${b.cidade} (${b.genero}) - ${b.status}</p>
+                            <p class="valor-destaque">💰 Cachê: R$ ${b.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</p>
+                        </div>
+                        <button type="button" class="btn-contratar-card" onclick="event.stopPropagation(); clicarCardItem('${b.nome}', ${b.valor}, '${b.id}', 'banda')">
+                            ${modoSelecaoMultipla && contextoMultiploAtual === 'banda' ? (selecionada ? '✓ Selecionada' : 'Selecionar') : 'Contratar Banda'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filtrarPorTipoSom(tipo, btnEl) {
+            tipoSomFiltroAtual = tipo;
+            document.querySelectorAll('#filtros-som .chip-filtro').forEach(c => c.classList.remove('ativo-som'));
+            if (btnEl) btnEl.classList.add('ativo-som');
+            renderizarSomContratante();
+        }
+
+        function renderizarSomContratante() {
+            const container = document.getElementById('lista-som-filtrada');
+            if (!container) return;
+            const lista = tipoSomFiltroAtual === 'Todos' ? somCatalogo : somCatalogo.filter(s => s.tipoSom === tipoSomFiltroAtual);
+            container.innerHTML = lista.map(s => {
+                const nomeExibicao = `${s.nome} (${s.tipoSom})`;
+                const selecionada = itensSelecionados.some(g => g.nome === nomeExibicao) ? 'selecionado-multiplo' : '';
+                return `
+                    <div class="card-item-sistema ${selecionada}" id="${s.id}" onclick="clicarCardItem('${nomeExibicao}', ${s.valor}, '${s.id}', 'som')">
+                        <img src="${s.foto}" alt="${s.nome}" class="foto-perfil-card">
+                        <div class="info-card" style="flex: 1; text-align: left;">
+                            <h4>${s.nome}</h4>
+                            <p>📍 ${s.cidade} • <strong>${s.tipoSom}</strong></p>
+                            <p>${s.descricao}</p>
+                            <p class="valor-destaque">💰 Locação: R$ ${s.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</p>
+                        </div>
+                        <button type="button" class="btn-contratar-card btn-contratar-som" onclick="event.stopPropagation(); clicarCardItem('${nomeExibicao}', ${s.valor}, '${s.id}', 'som')">
+                            ${modoSelecaoMultipla && contextoMultiploAtual === 'som' ? (selecionada ? '✓ Selecionado' : 'Selecionar') : 'Alugar Som'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selecionarDia(elemento) {
+            document.querySelectorAll('.dia').forEach(d => d.classList.remove('selecionado'));
+            elemento.classList.add('selecionado');
+            diaSelecionado = elemento.innerText;
+            document.getElementById('label-data-escolhida').innerText = diaSelecionado;
+            const labelSom = document.getElementById('label-data-som');
+            if (labelSom) labelSom.innerText = diaSelecionado;
+        }
+
+        function iniciarContratacaoMultipla(contexto) {
+            contextoMultiploAtual = contexto || 'banda'; modoSelecaoMultipla = true; itensSelecionados = [];
+            document.getElementById('btn-avancar-multiplo-banda').style.display = 'none';
+            document.getElementById('btn-avancar-multiplo-som').style.display = 'none';
+            document.getElementById('contador-selecionados-banda').innerText = '0';
+            document.getElementById('contador-selecionados-som').innerText = '0';
+            if (contextoMultiploAtual === 'som') renderizarSomContratante();
+            else renderizarBandasContratante();
+        }
+
+        function clicarCardItem(nome, valor, cardId, contexto) {
+            if (modoSelecaoMultipla && contexto === contextoMultiploAtual) {
+                alternarSelecaoMultipla(nome, valor, cardId, contexto);
+            } else {
+                itensSelecionados = [{ nome, valor, contexto }];
+                valorFinalAgendamento = valor;
+                irParaSecao('secao-agendamento');
+                document.getElementById('titulo-pagamento').innerText = 'Pagamento para ' + nome + ' (' + diaSelecionado + '/12/2026)';
+                document.getElementById('valor-exibido').innerText = 'R$ ' + valor.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                document.getElementById('mp-texto-status').innerText = '✔ Processo Mercado Pago Ativo para o dia ' + diaSelecionado + '/12.';
+            }
+        }
+
+        function alternarSelecaoMultipla(nome, valor, cardId, contexto) {
+            const index = itensSelecionados.findIndex(g => g.nome === nome);
+            if (index > -1) itensSelecionados.splice(index, 1);
+            else {
+                if (itensSelecionados.length >= 3) return alert('Você pode selecionar no máximo 3 opções.');
+                itensSelecionados.push({ nome, valor, contexto });
+            }
+            const qtd = itensSelecionados.length;
+            if (contexto === 'som') {
+                document.getElementById('contador-selecionados-som').innerText = qtd;
+                document.getElementById('btn-avancar-multiplo-som').style.display = qtd > 0 ? 'block' : 'none';
+                renderizarSomContratante();
+            } else {
+                document.getElementById('contador-selecionados-banda').innerText = qtd;
+                document.getElementById('btn-avancar-multiplo-banda').style.display = qtd > 0 ? 'block' : 'none';
+                renderizarBandasContratante();
+            }
+        }
+
+        function avancarParaAgendamentoMultiplo(contexto) {
+            if (itensSelecionados.length === 0) return;
+            const maiorValor = Math.max(...itensSelecionados.map(g => g.valor));
+            valorFinalAgendamento = maiorValor;
+            irParaSecao('secao-agendamento');
+            const nomes = itensSelecionados.map(g => g.nome).join(', ');
+            const rotuloTipo = contexto === 'som' ? 'Locação Simultânea (Até 3)' : 'Pagamento Simultâneo (Até 3)';
+            document.getElementById('titulo-pagamento').innerText = `${rotuloTipo} (${diaSelecionado}/12): ${nomes}`;
+            document.getElementById('valor-exibido').innerText = 'R$ ' + maiorValor.toLocaleString('pt-BR', {minimumFractionDigits: 2}) + ' (Maior valor retido)';
+            document.getElementById('mp-texto-status').innerText = '✔ Mercado Pago: Retido o maior valor. O 1º que aceitar cancela os demais.';
+        }
+
+        function voltarParaContratante() {
+            resetarSelecaoMultipla();
+            irParaSecao('secao-contratante');
+            renderizarBandasContratante(); renderizarSomContratante(); carregarHistorico();
+        }
+
+        function irParaConfirmacao() {
+            const horaInicio = document.getElementById('hora-inicio').value;
+            const horaFim = document.getElementById('hora-fim').value;
+            const dataEvento = diaSelecionado + '/12/2026 (' + horaInicio + ' às ' + horaFim + ')';
+            const nomesStr = itensSelecionados.map(g => g.nome).join(' / ');
+            irParaSecao('secao-confirmacao');
+            document.getElementById('texto-aguardando').innerText = itensSelecionados.length > 1
+                ? 'Aguardando o primeiro aceite (' + itensSelecionados.length + ' notificados — o 1º cancela os outros)'
+                : 'Aguardando confirmação de ' + nomesStr;
+            document.getElementById('resumo-nomes').innerText = nomesStr;
+            document.getElementById('resumo-data').innerText = diaSelecionado + ' de Dezembro de 2026 (' + horaInicio + ' às ' + horaFim + ')';
+            document.getElementById('resumo-valor').innerText = 'R$ ' + valorFinalAgendamento.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+            if (itensSelecionados.length > 1) {
+                const disputaId = 'disputa_' + Date.now();
+                itensSelecionados.forEach(item => {
+                    salvarNoHistorico({ nome: item.nome, data: dataEvento, valor: item.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2}), valorNum: item.valor, valorRetido: valorFinalAgendamento, status: 'Aguardando 1º Aceite', disputaId });
+                });
+            } else {
+                const unico = itensSelecionados[0];
+                salvarNoHistorico({ nome: unico.nome, data: dataEvento, valor: unico.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2}), valorNum: unico.valor, valorRetido: valorFinalAgendamento, status: 'Aguardando Confirmação', disputaId: null });
+            }
+        }
+
+        function salvarNoHistorico(registro) {
+            let historico = JSON.parse(localStorage.getItem('historicoContratacao')) || [];
+            historico.unshift(registro);
+            localStorage.setItem('historicoContratacao', JSON.stringify(historico));
+        }
+
+        function aceitarDisputa(index) {
+            let historico = JSON.parse(localStorage.getItem('historicoContratacao')) || [];
+            const escolhido = historico[index];
+            if (!escolhido) return;
+            const disputaId = escolhido.disputaId;
+            historico = historico.map((item, idx) => {
+                if (idx === index) return { ...item, status: 'Fechado (1º Aceite)' };
+                if (disputaId && item.disputaId === disputaId) return { ...item, status: 'Cancelado (Outro Aceitou)' };
+                return item;
+            });
+            localStorage.setItem('historicoContratacao', JSON.stringify(historico));
+            carregarHistorico();
+        }
+
+        function solicitarCancelamento(index) {
+            indiceCancelando = index;
+            let historico = JSON.parse(localStorage.getItem('historicoContratacao')) || [];
+            let item = historico[index];
+            let valorNum = item ? (item.valorNum || parseFloat(String(item.valor).replace('.', '').replace(',', '.')) || 1500) : 1500;
+            document.getElementById('credito-valor').innerText = valorNum.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+            document.getElementById('modal-credito').style.display = 'flex';
+        }
+
+        function fecharModalCredito() {
+            document.getElementById('modal-credito').style.display = 'none';
+            removerPedidoDoHistorico(indiceCancelando);
+            alert('Pedido cancelado! O reembolso integral foi solicitado via Mercado Pago.');
+        }
+
+        function usarCreditoNovoGrupo() {
+            document.getElementById('modal-credito').style.display = 'none';
+            removerPedidoDoHistorico(indiceCancelando);
+            alert('Crédito aplicado!');
+        }
+
+        function removerPedidoDoHistorico(index) {
+            let historico = JSON.parse(localStorage.getItem('historicoContratacao')) || [];
+            if (index > -1 && index < historico.length) {
+                historico.splice(index, 1);
+                localStorage.setItem('historicoContratacao', JSON.stringify(historico));
+            }
+            carregarHistorico();
+        }
+
+        function carregarHistorico() {
+            let historico = JSON.parse(localStorage.getItem('historicoContratacao')) || [];
+            const container = document.getElementById('lista-historico');
+            if (historico.length === 0) {
+                container.innerHTML = '<p style="color: #666; font-size: 14px; font-style: italic;">Nenhum pedido pendente no histórico.</p>';
+                return;
+            }
+            container.innerHTML = historico.map((item, index) => {
+                let tagClass = 'status-aguardando';
+                if (item.status.includes('Fechado')) tagClass = 'status-fechado';
+                else if (item.status.includes('Cancelado')) tagClass = 'status-cancelado-auto';
+                const podeAceitar = item.status.includes('Aguardando');
+                return `
+                    <div class="item-historico">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <strong>${item.nome}</strong>
+                            <span class="status-tag ${tagClass}">${item.status}</span>
+                        </div>
+                        <div style="color: #666; font-size: 12px; margin-top: 4px;">📅 ${item.data} | 💰 R$ ${item.valor}</div>
+                        <div style="margin-top: 6px;">
+                            ${podeAceitar ? `<button type="button" class="btn-simular-aceite" onclick="aceitarDisputa(${index})">✓ Simular 1º Aceite</button>` : ''}
+                            <button type="button" class="btn-cancelar-pedido" onclick="solicitarCancelamento(${index})">Cancelar Pedido</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        renderizarBandasContratante();
+        renderizarSomContratante();
+        renderizarCifras('banda');
+        renderizarCifras('musico');
+        renderizarListaFreelancers();
+        renderizarBandasAoVivo();
+        renderizarPedidosNaRegencia();
+function removerMusicaDoRepertorio(painel, cifraId) {
+  if (typeof obterRepertorio !== 'function' || typeof salvarRepertorio !== 'function') {
+    return;
+  }
+
+  const rep = obterRepertorio(painel);
+  if (!Array.isArray(rep)) {
+    return;
+  }
+
+  const alvo = String(cifraId);
+  const atualizado = rep.filter(id => String(id) !== alvo);
+
+  salvarRepertorio(painel, atualizado);
+
+  if (typeof renderizarCifras === 'function') {
+    renderizarCifras(painel);
+  }
+}
+window.gerarLinkEQrCifras = function (painel = 'banda') {
+  const repIds = typeof obterRepertorio === 'function' ? obterRepertorio(painel) : [];
+  const baseUrl = window.location.href.split('#')[0].split('?')[0];
+  const idsParam = encodeURIComponent(repIds.join(','));
+  const urlCifras = `${baseUrl}?tela=cifras&painel=${encodeURIComponent(painel)}&ids=${idsParam}`;
+
+  const inputLink = document.querySelector('#sub-b-regencia input[type="text"]');
+  if (inputLink) inputLink.value = urlCifras;
+
+  const areaQr = document.getElementById('area-qr-cifras');
+  const qrBox = document.getElementById('qr-cifras-container');
+  const info = document.getElementById('info-link-cifras');
+
+  if (areaQr && qrBox) {
+    areaQr.style.display = 'block';
+    qrBox.innerHTML = `<img alt="QR Code" width="180" height="180" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(urlCifras)}">`;
+  }
+  if (info) info.textContent = urlCifras;
+};
+
+(function abrirModoSomenteCifras() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('tela') !== 'cifras') return;
+
+  const painel = params.get('painel') === 'musico' ? 'musico' : 'banda';
+  const ids = (params.get('ids') || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const bib = typeof obterBibliotecaGeral === 'function' ? obterBibliotecaGeral() : [];
+  const lista = ids
+    .map((id) => bib.find((c) => String(c.id) === String(id)))
+    .filter(Boolean);
+
+  document.body.style.margin = '0';
+  document.body.style.background = '#0f172a';
+  document.body.style.color = '#f8fafc';
+  document.body.style.fontFamily = 'monospace, sans-serif';
+  document.body.innerHTML = `<div style="padding:16px; max-width:900px; margin:0 auto;">
+    ${
+      lista.length
+        ? lista
+            .map(
+              (item, idx) => `
+              <div style="margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.15);">
+                <div style="font-weight:bold; font-size:18px; margin-bottom:6px; color:#38bdf8;">${idx + 1}. ${item.titulo} (Tom: ${item.tom})</div>
+                <pre style="margin:0; white-space:pre-wrap; font-size:15px; line-height:1.45;">${item.cifra}</pre>
+              </div>`
+            )
+            .join('')
+        : '<p>Nenhuma cifra encontrada neste link.</p>'
+    }
+  </div>`;
+})();
+function copiarLinkCifras() {
+  const info = document.getElementById('info-link-cifras');
+  const inputLink = document.querySelector('#sub-b-regencia input[type="text"]');
+
+  const textoEmbaixoQr = info ? info.textContent.trim() : '';
+  const urlParaCopiar = textoEmbaixoQr || (inputLink ? inputLink.value.trim() : '');
+
+  if (!urlParaCopiar) {
+    alert('Gere o link e o QR Code primeiro.');
+    return;
+  }
+
+  if (inputLink) {
+    inputLink.value = urlParaCopiar;
+  }
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(urlParaCopiar)
+      .then(() => alert('Link copiado:\n' + urlParaCopiar))
+      .catch(() => copiarFallback(urlParaCopiar));
+  } else {
+    copiarFallback(urlParaCopiar);
+  }
+}
+
+function copiarLinkCifras() {
+  const info = document.getElementById('info-link-cifras');
+  const textoEmbaixoQr = info ? info.textContent.trim() : '';
+
+  if (!textoEmbaixoQr) {
+    alert('Clique primeiro em "Gerar Link & QR Code (Só Cifras)" para gerar o link.');
+    return;
+  }
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(textoEmbaixoQr)
+      .then(() => alert('Link copiado:\n' + textoEmbaixoQr))
+      .catch(() => copiarFallback(textoEmbaixoQr));
+  } else {
+    copiarFallback(textoEmbaixoQr);
+  }
+}
+
+function copiarFallback(texto) {
+  const temp = document.createElement('textarea');
+  temp.value = texto;
+  temp.setAttribute('readonly', '');
+  temp.style.position = 'fixed';
+  temp.style.top = '0';
+  temp.style.left = '0';
+  temp.style.opacity = '0.01';
+  document.body.appendChild(temp);
+  temp.focus();
+  temp.select();
+
+  let copiou = false;
+  try {
+    copiou = document.execCommand('copy');
+  } catch (e) {
+    copiou = false;
+  }
+
+  document.body.removeChild(temp);
+
+  if (copiou) {
+    alert('Link copiado:\n' + texto);
+  } else {
+    prompt('Copie manualmente o link abaixo:', texto);
+  }
+}
+    </script>
+    <script>
+  const SUPABASE_URL = 'https://mkwlxqlyrbwnvtfajbtv.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rd2x4cWx5cmJ3bnZ0ZmFqYnR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MTAyOTUsImV4cCI6MjExMTE4NjI5NX0.ky2BJb5C0n_2M4xO6bivfp2puiyVwsvt1T7tuzwL1jk';
+const MENSAGEM_INSTABILIDADE =
+  'Instabilidade momentânea: as transações estão pausadas e serão normalizadas dentro de alguns minutos.';
+async function gerarPixCacheDireto({ amount, description, orderId, payerEmail }) {
+  const endpoint = `${SUPABASE_URL}/functions/v1/mp-pagamento`;
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      amount,
+      description,
+      order_id: orderId,
+      payer_email: payerEmail,
+    }),
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || "Erro ao gerar o Pix");
+  }
+
+  return data;
+}
+
+function renderizarAvisoTransacoes(ativo, motivo) {
+  let caixa = document.getElementById('aviso-instabilidade-transacoes');
+  const botoesFinanceiros = Array.from(document.querySelectorAll('button')).filter(
+    (b) => /saque|pix|pagar|contratar|transa/i.test(b.textContent || '')
+  );
+
+  if (ativo === false) {
+    if (!caixa) {
+      caixa = document.createElement('div');
+      caixa.id = 'aviso-instabilidade-transacoes';
+      caixa.style.cssText =
+        'background:#fff3cd;color:#664d03;border:1px solid #ffecb5;padding:12px 16px;border-radius:8px;margin:12px 0;font-weight:600;text-align:center;';
+const painelFinanceiro = document.getElementById('sub-b-financeiro');
+if (painelFinanceiro) {
+  painelFinanceiro.prepend(caixa);
+} else {
+  document.body.prepend(caixa);
+}
+    }
+    caixa.textContent = motivo
+      ? `${MENSAGEM_INSTABILIDADE} (${motivo})`
+      : MENSAGEM_INSTABILIDADE;
+    caixa.style.display = 'block';
+    botoesFinanceiros.forEach((btn) => {
+      btn.disabled = true;
+      btn.style.opacity = '0.6';
+      btn.style.cursor = 'not-allowed';
+    });
+  } else {
+    if (caixa) caixa.style.display = 'none';
+    botoesFinanceiros.forEach((btn) => {
+      btn.disabled = false;
+      btn.style.opacity = '';
+      btn.style.cursor = '';
+    });
+  }
+}
+
+async function verificarEstadoTransacoes() {
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/config_sistema?id=eq.1&select=transacoes_ativas,motivo_pausa`, {
+      headers: {
+        apikey: SUPABASE_KEY,
+//        Authorization: `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    if (!resp.ok) return;
+    const dados = await resp.json();
+    if (Array.isArray(dados) && dados.length > 0) {
+      renderizarAvisoTransacoes(Boolean(dados[0].transacoes_ativas), dados[0].motivo_pausa);
+    }
+  } catch (e) {
+    console.error('Erro ao consultar config_sistema:', e);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', verificarEstadoTransacoes);
+verificarEstadoTransacoes();
+
+  async function enviarChamadoSAC(usuario, perfil, assunto, mensagem) {
+    try {
+      const resposta = await fetch(`${SUPABASE_URL}/rest/v1/chamados_sac`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify({
+          usuario: usuario || 'Visitante',
+          perfil: perfil || 'Banda / Grupo',
+          assunto: assunto || 'Suporte via Chat SAC',
+          mensagem: mensagem,
+          status: 'Aberto'
+        })
+      });
+
+      if (!resposta.ok) {
+        const erroTexto = await resposta.text();
+        console.error('Erro Supabase SAC:', resposta.status, erroTexto);
+        return false;
+      }
+
+      const dados = await resposta.json();
+      console.log('Chamado enviado com sucesso:', dados);
+      return true;
+    } catch (erro) {
+      console.error('Falha de rede ao enviar SAC:', erro);
+      return false;
+    }
+  }
+</script>
+</script>
+<!-- ==================== MÚDULO MÚSICO: RANKING POR E-MAIL LOGADO ==================== -->
+<section id="modulo-musico-pontuacao-direta" style="margin: 24px 0; padding: 20px; border-radius: 12px; background: #141c2f; color: #f8fafc; border: 1px solid #2b3a55; font-family: system-ui, sans-serif;">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.2rem;">Pontuação & Ranking por E-mail (Freelance)</h2>
+      <p style="margin: 4px 0 0; color: #94a3b8; font-size: 0.88rem;">Identificação direta pelo e-mail de login no ranking.</p>
+    </div>
+    <div id="musico-email-badge" style="padding: 8px 12px; border-radius: 999px; background: #1e293b; border: 1px solid #334155; font-size: 0.88rem;"></div>
+  </div>
+
+  <div id="musico-feedback-pontos" style="display: none; padding: 12px 14px; border-radius: 8px; background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.45); color: #dcfce7; margin-bottom: 14px; font-size: 0.92rem; font-weight: 600;"></div>
+
+  <div id="musico-resumo-direto" style="padding: 12px 14px; border-radius: 8px; background: #0f172a; border: 1px solid #26354d; margin-bottom: 18px; font-size: 0.92rem;"></div>
+
+  <h3 style="margin: 0 0 10px; font-size: 1.05rem;">Ranking de Músicos (Avaliação da Banda + Cifras)</h3>
+  <div>
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #0f172a; border-radius: 8px; overflow: hidden;">
+      <thead>
+        <tr style="background: #1e293b; color: #cbd5e1; text-align: left;">
+          <th style="padding: 10px;">#</th>
+          <th style="padding: 10px;">E-mail</th>
+          <th style="padding: 10px;">Avaliação Banda</th>
+          <th style="padding: 10px;">Adicionadas</th>
+          <th style="padding: 10px;">Corrigidas</th>
+          <th style="padding: 10px;">Curtidas</th>
+          <th style="padding: 10px;">Pontuação</th>
+        </tr>
+      </thead>
+      <tbody id="tabela-ranking-musicos-direto"></tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+(function () {
+  const CHAVE_STORAGE = "cache_direto_musico_ranking_email_v9";
+  const PONTOS = {
+    ADICIONAR_CIFRA: 10,
+    CORRIGIR_CIFRA: 10,
+    CURTIR_CIFRA: 2,
+    PESO_AVALIACAO_BANDA: 20
+  };
+
+  function removerSeletorContribuinte() {
+    document.querySelectorAll("select").forEach((sel) => {
+      const container = sel.closest("div");
+      const textoContainer = (container ? container.textContent : "").toLowerCase();
+      const opcoes = Array.from(sel.options || []).map((o) => (o.textContent || "").toLowerCase()).join(" ");
+      if (
+        textoContainer.includes("músico que está contribuindo") ||
+        textoContainer.includes("musico que esta contribuindo") ||
+        ["cavaquinho", "violão", "pandeiro", "bateria", "contrabaixo", "teclado", "tantã"].some((i) => opcoes.includes(i))
+      ) {
+        if (container) {
+          container.remove();
+        } else {
+          sel.remove();
+        }
+      }
+    });
+  }
+
+  function extrairEmail(valor) {
+    if (!valor) return "";
+    if (typeof valor === "string") {
+      const m = valor.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+      return m ? m[0].toLowerCase().trim() : "";
+    }
+    if (typeof valor === "object") {
+      for (const k of ["email", "mail", "user_email", "usuarioEmail"]) {
+        if (typeof valor[k] === "string") {
+          const found = extrairEmail(valor[k]);
+          if (found) return found;
+        }
+      }
+      if (valor.user) return extrairEmail(valor.user);
+    }
+    return "";
+  }
+
+  function detectarEmailLogado() {
+    for (const chave of ["usuarioLogado", "musicoLogado", "perfilAtivo", "currentUser", "usuarioAtual", "sessaoAtual"]) {
+      const email = extrairEmail(window[chave]);
+      if (email) return email;
+    }
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k === CHAVE_STORAGE) continue;
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const email = extrairEmail(raw);
+        if (email) return email;
+      } catch {}
+    }
+
+    const elemLogin = document.querySelector("[data-email], [data-usuario-email], #email-logado, #usuario-email");
+    if (elemLogin) {
+      const email = extrairEmail(elemLogin.dataset.email || elemLogin.dataset.usuarioEmail || elemLogin.textContent || "");
+      if (email) return email;
+    }
+
+    return "musico.logado@cachedireto.app";
+  }
+
+  const dadosIniciais = {
+    musicos: {
+      "rafael.sampaio@cachedireto.app": { email: "rafael.sampaio@cachedireto.app", avaliacaoBanda: 4.8, adicionadas: 3, corrigidas: 2, curtidas: 8 },
+      "leo.pagode@cachedireto.app": { email: "leo.pagode@cachedireto.app", avaliacaoBanda: 4.7, adicionadas: 2, corrigidas: 4, curtidas: 6 }
+    }
+  };
+
+  function carregarEstado() {
+    try {
+      const salvo = localStorage.getItem(CHAVE_STORAGE);
+      if (!salvo) return structuredClone(dadosIniciais);
+      const parsed = JSON.parse(salvo);
+      return {
+        ...structuredClone(dadosIniciais),
+        ...parsed,
+        musicos: { ...structuredClone(dadosIniciais.musicos), ...(parsed.musicos || {}) }
+      };
+    } catch {
+      return structuredClone(dadosIniciais);
+    }
+  }
+
+  let estado = carregarEstado();
+  let timerFeedback = null;
+
+  function salvarEstado() {
+    localStorage.setItem(CHAVE_STORAGE, JSON.stringify(estado));
+  }
+
+  function garantirMusico(email) {
+    const chave = (email || "").trim().toLowerCase() || detectarEmailLogado();
+    if (!estado.musicos[chave]) {
+      estado.musicos[chave] = {
+        email: chave,
+        avaliacaoBanda: 4.8,
+        adicionadas: 0,
+        corrigidas: 0,
+        curtidas: 0
+      };
+    }
+    return estado.musicos[chave];
+  }
+
+  function calcularPontuacao(m) {
+    const ptsAdicionadas = (m.adicionadas || 0) * PONTOS.ADICIONAR_CIFRA;
+    const ptsCorrigidas = (m.corrigidas || 0) * PONTOS.CORRIGIR_CIFRA;
+    const ptsCurtidas = (m.curtidas || 0) * PONTOS.CURTIR_CIFRA;
+    const ptsBanda = Math.round((Number(m.avaliacaoBanda || 0)) * PONTOS.PESO_AVALIACAO_BANDA);
+    return ptsAdicionadas + ptsCorrigidas + ptsCurtidas + ptsBanda;
+  }
+
+  function escapar(str) {
+    return String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  }
+
+  function mostrarAvisoPontos(ganho, totalPontos, posicao, email) {
+    const box = document.getElementById("musico-feedback-pontos");
+    if (!box) return;
+    box.innerHTML = `Você recebeu +${ganho} pontos! (${escapar(email)}) • Total: ${totalPontos} pts • Seu rank atual: ${posicao}º lugar.`;
+    box.style.display = "block";
+    if (timerFeedback) clearTimeout(timerFeedback);
+    timerFeedback = setTimeout(() => {
+      box.style.display = "none";
+    }, 5000);
+  }
+
+  window.registrarPontuacaoMusico = function (tipo, emailMusico) {
+    const email = (emailMusico || detectarEmailLogado()).trim().toLowerCase();
+    const m = garantirMusico(email);
+    let ganho = 0;
+
+    if (tipo === "adicionar") {
+      m.adicionadas = (m.adicionadas || 0) + 1;
+      ganho = PONTOS.ADICIONAR_CIFRA;
+    } else if (tipo === "corrigir") {
+      m.corrigidas = (m.corrigidas || 0) + 1;
+      ganho = PONTOS.CORRIGIR_CIFRA;
+    } else if (tipo === "curtir") {
+      m.curtidas = (m.curtidas || 0) + 1;
+      ganho = PONTOS.CURTIR_CIFRA;
+    }
+
+    salvarEstado();
+    const info = renderizarRanking();
+    if (ganho > 0 && info) {
+      mostrarAvisoPontos(ganho, info.pontosAtivo, info.posicao, email);
+    }
+  };
+
+  document.addEventListener("click", function (ev) {
+    const btn = ev.target.closest("button");
+    if (!btn) return;
+    const texto = (btn.textContent || "").toLowerCase();
+
+    if (texto.includes("salvar na biblioteca") || texto.includes("adicionar cifra")) {
+      setTimeout(() => window.registrarPontuacaoMusico("adicionar"), 0);
+    } else if (texto.includes("corrigir")) {
+      setTimeout(() => window.registrarPontuacaoMusico("corrigir"), 0);
+    } else if (texto.includes("curtir")) {
+      setTimeout(() => window.registrarPontuacaoMusico("curtir"), 0);
+    }
+  });
+
+  function renderizarRanking() {
+    removerSeletorContribuinte();
+    const emailAtivo = detectarEmailLogado();
+    const ativo = garantirMusico(emailAtivo);
+    const pontosAtivo = calcularPontuacao(ativo);
+
+    const ranking = Object.values(estado.musicos)
+      .map((m) => ({ ...m, pontos: calcularPontuacao(m) }))
+      .sort((a, b) => b.pontos - a.pontos || b.avaliacaoBanda - a.avaliacaoBanda);
+
+    const posicao = Math.max(1, ranking.findIndex((item) => item.email === ativo.email) + 1);
+
+    document.getElementById("musico-email-badge").innerHTML =
+      `E-mail: <strong>${escapar(ativo.email)}</strong> • Rank: <strong>${posicao}º</strong>`;
+
+    document.getElementById("musico-resumo-direto").innerHTML =
+      `E-mail no ranking: <strong>${escapar(ativo.email)}</strong> • Pontuação: <strong>${pontosAtivo} pts</strong> • Rank: <strong>${posicao}º</strong> • Avaliação da banda: <strong>${Number(ativo.avaliacaoBanda).toFixed(1)}★</strong> • Adicionadas: <strong>${ativo.adicionadas || 0}</strong> • Corrigidas: <strong>${ativo.corrigidas || 0}</strong> • Curtidas: <strong>${ativo.curtidas || 0}</strong>`;
+
+    document.getElementById("tabela-ranking-musicos-direto").innerHTML = ranking
+      .map(
+        (m, idx) => `
+        <tr style="border-top: 1px solid #1e293b; background: ${m.email === ativo.email ? "rgba(234, 179, 8, 0.08)" : "transparent"};">
+          <td style="padding: 10px; font-weight: 700; color: ${idx === 0 ? "#fde047" : "#f8fafc"};">${idx + 1}º</td>
+          <td style="padding: 10px;"><strong>${escapar(m.email)}</strong></td>
+          <td style="padding: 10px;">${Number(m.avaliacaoBanda).toFixed(1)}★</td>
+          <td style="padding: 10px;">${m.adicionadas || 0}</td>
+          <td style="padding: 10px;">${m.corrigidas || 0}</td>
+          <td style="padding: 10px;">${m.curtidas || 0}</td>
+          <td style="padding: 10px; font-weight: 700; color: #86efac;">${m.pontos} pts</td>
+        </tr>
+      `
+      )
+      .join("");
+
+    return { pontosAtivo, posicao };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderizarRanking);
+  } else {
+    renderizarRanking();
+  }
+})();
+</script>
+</script>
+</script>
+</body>
+</html>
