@@ -2477,49 +2477,68 @@ async function realizarCadastro(e) {
 
 	alert("📧 Cadastro realizado! Enviamos um e-mail de confirmação para " + email + ". Confirme na sua caixa de entrada (ou spam) antes de fazer login.");
 }
-        function loginGoogle() {
-            const emailAtual = document.getElementById('login-email').value.trim();
-            document.getElementById('google-email-input').value = emailAtual || '';
-            document.getElementById('modal-google').style.display = 'flex';
-            document.getElementById('google-email-input').focus();
+async function loginGoogle() {
+    const { data, error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+            redirectTo: window.location.origin
         }
+    });
 
-        function fecharModalGoogle() { document.getElementById('modal-google').style.display = 'none'; }
+    if (error) {
+        alert("❌ Erro ao entrar com o Google: " + error.message);
+    }
+}
 
-        function confirmarLoginGoogle() {
-            const emailGoogle = document.getElementById('google-email-input').value.trim().toLowerCase();
-            const categoriaGoogle = document.getElementById('google-categoria-input').value;
-            if (!emailGoogle || !emailGoogle.includes('@')) return alert("⚠️ Digite um e-mail Google válido.");
-            let usuarios = JSON.parse(localStorage.getItem('cacheDireto_usuarios')) || {};
-            if (!usuarios[emailGoogle]) {
-                usuarios[emailGoogle] = {
-                    nome: emailGoogle.split('@')[0], senha: "google_auth", categoria: categoriaGoogle,
-                    funcao: categoriaGoogle === 'prestador' ? 'banda' : '',
-                    funcoes: categoriaGoogle === 'prestador' ? ['banda', 'musico', 'som'] : []
-                };
-            } else {
-                usuarios[emailGoogle].categoria = categoriaGoogle;
-                if (categoriaGoogle === 'prestador' && (!usuarios[emailGoogle].funcoes || usuarios[emailGoogle].funcoes.length === 0)) {
-                    usuarios[emailGoogle].funcao = 'banda'; usuarios[emailGoogle].funcoes = ['banda', 'musico', 'som'];
-                }
-            }
-            localStorage.setItem('cacheDireto_usuarios', JSON.stringify(usuarios));
-            localStorage.setItem('cacheDireto_logado', JSON.stringify(usuarios[emailGoogle]));
-            fecharModalGoogle();
-            redirecionarUsuario(usuarios[emailGoogle]);
-        }
+function fecharModalGoogle() {
+    const modal = document.getElementById('modal-google');
+    if (modal) modal.style.display = 'none';
+}
 
-        function esqueciSenha() {
-            const emailInput = document.getElementById('login-email').value.trim() || prompt("Digite seu e-mail cadastrado:");
-            if (!emailInput) return;
-            let usuarios = JSON.parse(localStorage.getItem('cacheDireto_usuarios')) || {};
-            const email = emailInput.trim().toLowerCase();
-            if (!usuarios[email]) return alert("❌ E-mail não encontrado.");
-            usuarios[email].senha = "NovaSen@123";
-            localStorage.setItem('cacheDireto_usuarios', JSON.stringify(usuarios));
-            alert("📧 Nova senha provisória gerada: NovaSen@123");
-        }
+async function confirmarLoginGoogle() {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error || !data?.session?.user) {
+        return alert("⚠️ Sessão Google não encontrada. Clique em 'Entrar com o Google' para autenticar.");
+    }
 
+    const user = data.session.user;
+    const meta = user.user_metadata || {};
+    const email = (user.email || '').toLowerCase();
+    const categoriaSelecionada = document.getElementById('google-categoria')?.value;
+    const categoria = categoriaSelecionada || meta.categoria || 'prestador';
+    const funcoes = Array.isArray(meta.funcoes) && meta.funcoes.length > 0
+        ? meta.funcoes
+        : (categoria === 'prestador' ? ['banda', 'musico', 'som'] : []);
+
+    const usuario = {
+        id: user.id,
+        email: email,
+        nome: meta.full_name || meta.name || email.split('@')[0],
+        categoria: categoria,
+        funcao: meta.funcao || (categoria === 'prestador' ? (funcoes[0] || 'banda') : ''),
+        funcoes: funcoes
+    };
+
+    localStorage.setItem('cacheDireto_logado', JSON.stringify(usuario));
+    fecharModalGoogle();
+    redirecionarUsuario(usuario);
+}
+async function esqueciSenha() {
+    const inputLogin = document.getElementById('login-email');
+    const emailDigitado = (inputLogin?.value || '').trim() || prompt("Digite seu e-mail cadastrado:");
+    if (!emailDigitado) return;
+
+    const email = emailDigitado.trim().toLowerCase();
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin
+    });
+
+    if (error) {
+        return alert("❌ Erro ao solicitar recuperação de senha: " + error.message);
+    }
+
+    alert("📩 Enviamos um link de recuperação de senha para " + email + ". Verifique sua caixa de entrada (ou spam).");
+}
         function sairDaConta() {
             localStorage.removeItem('cacheDireto_logado');
             funcoesPrestadorAtivas = [];
