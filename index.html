@@ -625,13 +625,7 @@
             <div id="sub-b-agenda" class="sub-painel ativo">
                 <div class="card">
                     <h3>📥 Solicitações de Show & Agenda</h3>
-                    <div class="item-box destaque">
-                        <div><strong>Bar do Zeca - Guarulhos</strong><br><small>📅 25/11/2026 • Cachê: R$ 1.800,00</small></div>
-                        <div style="display:flex; gap:5px;">
-                            <button type="button" class="btn-acao" style="width:auto; padding:6px 10px; margin:0; font-size:12px;" onclick="alert('Show aceito!')">Aceitar</button>
-                            <button type="button" class="btn-acao" style="width:auto; padding:6px 10px; margin:0; background:#dc2626; font-size:12px;" onclick="alert('Recusado!')">Recusar</button>
-                        </div>
-                    </div>
+
                 </div>
 
                 <button type="button" class="btn-buscar-freelance" onclick="toggleBuscaFreelance()">
@@ -1246,13 +1240,6 @@ Foi um amor a três...</div>
             <div id="sub-m-agenda" class="sub-painel ativo">
                 <div class="card">
                     <h3>📥 Convites de Bandas para Tocar</h3>
-                    <div class="item-box destaque">
-                        <div><strong>Banda Os Travessos</strong><br><small>📅 30/11/2026 • Cachê: R$ 500,00</small></div>
-                        <div style="display:flex; gap:5px;">
-                            <button type="button" class="btn-acao" style="width:auto; padding:6px 10px; margin:0; font-size:12px;" onclick="alert('Convite Aceito!')">Aceitar</button>
-                            <button type="button" class="btn-acao" style="width:auto; padding:6px 10px; margin:0; background:#dc2626; font-size:12px;" onclick="alert('Recusado!')">Recusar</button>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -1740,11 +1727,6 @@ Foi um amor a três...</div>
         }
 
         /* Biblioteca de Cifras & Repertório (Compartilhada entre Banda e Músico) */
-        const bibliotecaPadrao = [
-            { id: 'cif_1', titulo: 'Amor a Três - Fundo de Quintal', tom: 'D', cifra: '[D] [A7] [Bm] [G]\nFoi um amor a três...' },
-            { id: 'cif_2', titulo: 'Instinto Gamadinho - Exaltasamba', tom: 'A', cifra: '[A] [F#m] [Bm] [E7]\nEu não sei mais o que fazer...' },
-            { id: 'cif_3', titulo: 'Reinventar - Belo', tom: 'G', cifra: '[G] [D/F#] [Em] [C]\nÉ que eu não sei viver sem você...' }
-        ];
 
         function toggleBibliotecaCifras(painel) {
             const box = document.getElementById(`biblioteca-box-${painel}`);
@@ -2235,17 +2217,8 @@ if (repListaEl) {
         }
 
         /* Contratante */
-        const bandasCatalogo = [
-            { id: 'card-banda-1', nome: 'Grupo Quinto Ato', cidade: 'Guarulhos - SP', genero: 'Samba & Pagode', status: 'Disponível', valor: 1500, foto: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=200&q=80' },
-            { id: 'card-banda-2', nome: 'Grupo Sem Compromisso', cidade: 'São Paulo - SP', genero: 'Pagode 90', status: 'Disponível', valor: 2800, foto: 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=200&q=80' },
-            { id: 'card-banda-3', nome: 'Banda Revelação Hits', cidade: 'Guarulhos - SP', genero: 'Axé', status: 'Disponível', valor: 2000, foto: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=200&q=80' }
-        ];
 
-        const somCatalogo = [
-            { id: 'card-som-1', nome: 'Line Array & PA Pro Som', cidade: 'Guarulhos - SP', tipoSom: 'Locador de Som', descricao: '2 Caixas Ativas 15", 2 Subwoofers 18", Mesa Digital 16ch', valor: 450, foto: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=200&q=80' },
-            { id: 'card-som-2', nome: 'DJ Marcos Mix', cidade: 'São Paulo - SP', tipoSom: 'DJ', descricao: 'Controladora profissional, iluminação de pista e repertório aberto', valor: 750, foto: 'https://images.unsplash.com/photo-1571266028243-d220c9c2d2d2?auto=format&fit=crop&w=200&q=80' },
-            { id: 'card-som-3', nome: 'Combo Som + DJ Batidão', cidade: 'Guarulhos - SP', tipoSom: 'Locador de Som + DJ', descricao: 'Sistema PA completo + DJ residente + microfones sem fio', valor: 1100, foto: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=200&q=80' }
-        ];
+        const somCatalogo = [];
 
         let perfilChatAtual = 'Geral';
         let conversasSAC = {};
@@ -2440,39 +2413,70 @@ if (repListaEl) {
             }
         }
 
-        function realizarLogin(e) {
-            e.preventDefault();
-            const email = document.getElementById('login-email').value.trim().toLowerCase();
-            const senha = document.getElementById('login-senha').value;
-            let usuarios = JSON.parse(localStorage.getItem('cacheDireto_usuarios')) || {};
-            const usuario = usuarios[email];
-            if (!usuario || usuario.senha !== senha) return alert("❌ E-mail ou senha inválidos!");
-            localStorage.setItem('cacheDireto_logado', JSON.stringify(usuario));
-            redirecionarUsuario(usuario);
-        }
+async function realizarLogin(e) {
+	e.preventDefault();
+	const email = document.getElementById('login-email').value.trim().toLowerCase();
+	const senha = document.getElementById('login-senha').value;
 
-        function realizarCadastro(e) {
-            e.preventDefault();
-if (!bloquearEnvioSemCodigo(e)) return;
-            const email = document.getElementById('cad-email').value.trim().toLowerCase();
-            const senha = document.getElementById('cad-senha').value;
-            const nome = document.getElementById('cad-nome').value.trim();
-            const categoria = document.getElementById('cad-categoria').value;
-            let funcoes = [];
-            let funcaoPrincipal = '';
-            if (categoria === 'prestador') {
-                funcoes = obterFuncoesMarcadas();
-                if (funcoes.length === 0) return alert("⚠️ Marque pelo menos uma opção (Banda, Músico ou Locador de Som) para cadastrar!");
-                funcaoPrincipal = funcoes[0];
-            }
-            let usuarios = JSON.parse(localStorage.getItem('cacheDireto_usuarios')) || {};
-            if (usuarios[email]) return alert("🚫 E-mail já cadastrado!");
-            usuarios[email] = { nome, senha, categoria, funcao: funcaoPrincipal, funcoes };
-            localStorage.setItem('cacheDireto_usuarios', JSON.stringify(usuarios));
-            localStorage.setItem('cacheDireto_logado', JSON.stringify(usuarios[email]));
-            redirecionarUsuario(usuarios[email]);
-        }
+	const { data, error } = await supabaseClient.auth.signInWithPassword({
+		email,
+		password: senha
+	});
 
+	if (error) {
+		return alert("❌ Erro ao entrar: " + error.message);
+	}
+
+	const meta = data.user?.user_metadata || {};
+	const usuario = {
+		email: data.user?.email || email,
+		nome: meta.nome || email.split('@')[0],
+		categoria: meta.categoria || 'prestador',
+		funcao: meta.funcao || '',
+		funcoes: Array.isArray(meta.funcoes) ? meta.funcoes : []
+	};
+
+	localStorage.setItem('cacheDireto_logado', JSON.stringify(usuario));
+	redirecionarUsuario(usuario);
+}
+
+async function realizarCadastro(e) {
+	e.preventDefault();
+	const email = document.getElementById('cad-email').value.trim().toLowerCase();
+	const senha = document.getElementById('cad-senha').value;
+	const nome = document.getElementById('cad-nome').value.trim();
+	const categoria = document.getElementById('cad-categoria').value;
+	let funcoes = [];
+	let funcaoPrincipal = '';
+	if (categoria === 'prestador') {
+		funcoes = obterFuncoesMarcadas();
+		if (funcoes.length === 0) return alert("⚠️ Marque pelo menos uma opção (Banda, Músico ou Locador de Som) para cadastrar!");
+		funcaoPrincipal = funcoes[0];
+	}
+	if (senha.length < 6) {
+		return alert("⚠️ A senha deve ter pelo menos 6 caracteres.");
+	}
+
+	const { data, error } = await supabaseClient.auth.signUp({
+		email: email,
+		password: senha,
+		options: {
+			emailRedirectTo: window.location.origin,
+			data: {
+				nome: nome,
+				categoria: categoria,
+				funcao: funcaoPrincipal,
+				funcoes: funcoes
+			}
+		}
+	});
+
+	if (error) {
+		return alert("❌ Erro ao cadastrar: " + error.message);
+	}
+
+	alert("📧 Cadastro realizado! Enviamos um e-mail de confirmação para " + email + ". Confirme na sua caixa de entrada (ou spam) antes de fazer login.");
+}
         function loginGoogle() {
             const emailAtual = document.getElementById('login-email').value.trim();
             document.getElementById('google-email-input').value = emailAtual || '';
@@ -2571,7 +2575,12 @@ if (!bloquearEnvioSemCodigo(e)) return;
         function renderizarBandasContratante() {
             const container = document.getElementById('lista-bandas-filtradas');
             if (!container) return;
-            const lista = generoFiltroAtual === 'Todos' ? bandasCatalogo : bandasCatalogo.filter(b => b.genero === generoFiltroAtual);
+const catalogoBandas = typeof bandasCatalogo !== 'undefined' ? bandasCatalogo : [];
+	const lista = generoFiltroAtual === 'Todos' ? catalogoBandas : catalogoBandas.filter(b => b.genero === generoFiltroAtual);
+	if (lista.length === 0) {
+		container.innerHTML = '<p style="opacity:0.75;">Nenhuma banda disponível no momento.</p>';
+		return;
+	}
             container.innerHTML = lista.map(b => {
                 const selecionada = itensSelecionados.some(g => g.nome === b.nome) ? 'selecionado-multiplo' : '';
                 return `
@@ -3448,8 +3457,15 @@ function bloquearEnvioSemCodigo(event) {
   return true;
 }
 /* === FIM CONFIRMACAO DE EMAIL (TESTE NA COPIA) === */
+
 </script>
 </script>
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const _sbUrl = 'https://mkwlxqlyrbwnvtfajbtv.supabase.co';
+  const _sbKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rd2x4cWx5cmJ3bnZ0ZmFqYnR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MTAyOTUsImV4cCI6MjExMTE4NjI5NX0.ky2BJb5C0n_2M4xO6bivfp2puiyVwsvt1T7tuzwL1jk';
+  const supabaseClient = window.supabase.createClient(_sbUrl, _sbKey);
 </script>
 </body>
 </html>
